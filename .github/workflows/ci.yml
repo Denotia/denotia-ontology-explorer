@@ -18,8 +18,6 @@ jobs:
         run: npm ci
       - name: Run unified harness & build gate
         run: npm run check
-      - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
       - name: Run Playwright offline, parity & WCAG 2.2 AA E2E suite
         run: npm run test:e2e -- --workers=1
       - name: Check production worker and browser budgets in isolation
