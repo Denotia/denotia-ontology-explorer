@@ -1,0 +1,695 @@
+version: "0.3.0.dev0"
+name: retail_ecommerce_sm
+description: >-
+  Enterprise commerce data warehouse semantic model unifying product catalog, price tiers,
+  warehouse inventory, clickstream sessions, customer orders, payments, refunds, and payouts.
+datasets:
+  - name: PRODUCTS
+    source: commerce_dw.catalog.products
+    description: Master merchandise SKU catalog with brand, category, base pricing, and standard cost.
+    primary_key: [sku]
+    fields:
+      - name: sku
+        datatype: String
+        expression: { sql: sku }
+      - name: gtin
+        datatype: String
+        expression: { sql: gtin }
+      - name: product_title
+        datatype: String
+        expression: { sql: product_title }
+      - name: brand_name
+        datatype: String
+        expression: { sql: brand_name }
+      - name: brand_tier
+        datatype: String
+        expression: { sql: brand_tier }
+      - name: category_code
+        datatype: String
+        expression: { sql: category_code }
+      - name: category_name
+        datatype: String
+        expression: { sql: category_name }
+      - name: parent_category_code
+        datatype: String
+        expression: { sql: parent_category_code }
+      - name: base_unit_price
+        datatype: Decimal
+        expression: { sql: base_unit_price }
+      - name: standard_unit_cost
+        datatype: Decimal
+        expression: { sql: standard_unit_cost }
+      - name: currency_code
+        datatype: String
+        expression: { sql: currency_code }
+      - name: is_discontinued
+        datatype: Boolean
+        expression: { sql: is_discontinued }
+    metrics:
+      - name: catalog_sku_count
+        datatype: Integer
+        expression: { sql: "COUNT(PRODUCTS.sku)" }
+
+  - name: PRICE_LIST_RATES
+    source: commerce_dw.catalog.price_list_rates
+    description: Tiered regional and channel unit list prices per SKU and price book.
+    primary_key: [price_list_code, sku]
+    fields:
+      - name: price_list_code
+        datatype: String
+        expression: { sql: price_list_code }
+      - name: sku
+        datatype: String
+        expression: { sql: sku }
+      - name: currency_code
+        datatype: String
+        expression: { sql: currency_code }
+      - name: channel_scope
+        datatype: String
+        expression: { sql: channel_scope }
+      - name: list_unit_price
+        datatype: Decimal
+        expression: { sql: list_unit_price }
+    metrics:
+      - name: avg_tier_unit_price
+        datatype: Decimal
+        expression: { sql: "AVG(PRICE_LIST_RATES.list_unit_price)" }
+
+  - name: PROMOTIONS
+    source: commerce_dw.catalog.promotions
+    description: Promotional discount campaigns and checkout coupon master records.
+    primary_key: [promo_code]
+    fields:
+      - name: promo_code
+        datatype: String
+        expression: { sql: promo_code }
+      - name: promo_name
+        datatype: String
+        expression: { sql: promo_name }
+      - name: discount_rate
+        datatype: Decimal
+        expression: { sql: discount_rate }
+      - name: currency_code
+        datatype: String
+        expression: { sql: currency_code }
+      - name: is_stackable
+        datatype: Boolean
+        expression: { sql: is_stackable }
+    metrics:
+      - name: promotion_count
+        datatype: Integer
+        expression: { sql: "COUNT(PROMOTIONS.promo_code)" }
+
+  - name: WAREHOUSES
+    source: commerce_dw.inventory.warehouses
+    description: Fulfillment centers, regional distribution hubs, and dark-store facilities.
+    primary_key: [warehouse_code]
+    fields:
+      - name: warehouse_code
+        datatype: String
+        expression: { sql: warehouse_code }
+      - name: warehouse_name
+        datatype: String
+        expression: { sql: warehouse_name }
+      - name: region_code
+        datatype: String
+        expression: { sql: region_code }
+    metrics:
+      - name: warehouse_count
+        datatype: Integer
+        expression: { sql: "COUNT(WAREHOUSES.warehouse_code)" }
+
+  - name: STOCK_POSITIONS
+    source: commerce_dw.inventory.stock_positions
+    description: Current SKU-by-warehouse physical on-hand, reserved, and reorder point balances.
+    primary_key: [warehouse_code, sku]
+    fields:
+      - name: warehouse_code
+        datatype: String
+        expression: { sql: warehouse_code }
+      - name: sku
+        datatype: String
+        expression: { sql: sku }
+      - name: on_hand_qty
+        datatype: Integer
+        expression: { sql: on_hand_qty }
+      - name: reserved_qty
+        datatype: Integer
+        expression: { sql: reserved_qty }
+      - name: reorder_point
+        datatype: Integer
+        expression: { sql: reorder_point }
+    metrics:
+      - name: total_on_hand_units
+        datatype: Integer
+        expression: { sql: "SUM(STOCK_POSITIONS.on_hand_qty)" }
+      - name: total_reserved_units
+        datatype: Integer
+        expression: { sql: "SUM(STOCK_POSITIONS.reserved_qty)" }
+
+  - name: REPLENISHMENT_TRANSFERS
+    source: commerce_dw.inventory.replenishment_transfers
+    description: Inter-warehouse stock rebalancing and replenishment transfer orders.
+    primary_key: [transfer_id]
+    fields:
+      - name: transfer_id
+        datatype: String
+        expression: { sql: transfer_id }
+      - name: origin_warehouse_code
+        datatype: String
+        expression: { sql: origin_warehouse_code }
+      - name: destination_warehouse_code
+        datatype: String
+        expression: { sql: destination_warehouse_code }
+      - name: sku
+        datatype: String
+        expression: { sql: sku }
+      - name: transfer_qty
+        datatype: Integer
+        expression: { sql: transfer_qty }
+    metrics:
+      - name: transfer_units_sum
+        datatype: Integer
+        expression: { sql: "SUM(REPLENISHMENT_TRANSFERS.transfer_qty)" }
+
+  - name: CUSTOMERS
+    source: commerce_dw.crm.customers
+    description: Unified omnichannel customer accounts, segmentation, domicile, and loyalty tiers.
+    primary_key: [customer_id]
+    fields:
+      - name: customer_id
+        datatype: String
+        expression: { sql: customer_id }
+      - name: email
+        datatype: String
+        expression: { sql: email }
+      - name: segment
+        datatype: String
+        expression: { sql: segment }
+      - name: country_code
+        datatype: String
+        expression: { sql: country_code }
+      - name: loyalty_tier
+        datatype: String
+        expression: { sql: loyalty_tier }
+    metrics:
+      - name: customer_count
+        datatype: Integer
+        expression: { sql: "COUNT(CUSTOMERS.customer_id)" }
+
+  - name: WEB_SESSIONS
+    source: commerce_dw.clickstream.web_sessions
+    description: Digital storefront browsing sessions with acquisition channel, campaign, and bounce state.
+    primary_key: [session_id]
+    fields:
+      - name: session_id
+        datatype: String
+        expression: { sql: session_id }
+      - name: customer_id
+        datatype: String
+        expression: { sql: customer_id }
+      - name: traffic_channel
+        datatype: String
+        expression: { sql: traffic_channel }
+      - name: utm_campaign
+        datatype: String
+        expression: { sql: utm_campaign }
+      - name: started_at
+        datatype: DateTime
+        expression: { sql: started_at }
+      - name: is_bounced
+        datatype: Boolean
+        expression: { sql: is_bounced }
+      - name: bounce_flag_int
+        datatype: Integer
+        expression: { sql: bounce_flag_int }
+    metrics:
+      - name: session_count
+        datatype: Integer
+        expression: { sql: "COUNT(WEB_SESSIONS.session_id)" }
+      - name: bounced_sessions_sum
+        datatype: Integer
+        expression: { sql: "SUM(WEB_SESSIONS.bounce_flag_int)" }
+
+  - name: WEB_EVENTS
+    source: commerce_dw.clickstream.web_events
+    description: Atomic storefront clickstream telemetry events linked to sessions and viewed SKUs.
+    primary_key: [event_id]
+    fields:
+      - name: event_id
+        datatype: String
+        expression: { sql: event_id }
+      - name: session_id
+        datatype: String
+        expression: { sql: session_id }
+      - name: sku
+        datatype: String
+        expression: { sql: sku }
+      - name: event_type
+        datatype: String
+        expression: { sql: event_type }
+      - name: page_url
+        datatype: String
+        expression: { sql: page_url }
+      - name: occurred_at
+        datatype: DateTime
+        expression: { sql: occurred_at }
+    metrics:
+      - name: event_count
+        datatype: Integer
+        expression: { sql: "COUNT(WEB_EVENTS.event_id)" }
+
+  - name: SHOPPING_CARTS
+    source: commerce_dw.clickstream.shopping_carts
+    description: Digital shopping cart basket lines linking active or abandoned carts to sessions and SKUs.
+    primary_key: [cart_id, sku]
+    fields:
+      - name: cart_id
+        datatype: String
+        expression: { sql: cart_id }
+      - name: session_id
+        datatype: String
+        expression: { sql: session_id }
+      - name: sku
+        datatype: String
+        expression: { sql: sku }
+      - name: quantity_added
+        datatype: Integer
+        expression: { sql: quantity_added }
+      - name: is_abandoned
+        datatype: Boolean
+        expression: { sql: is_abandoned }
+    metrics:
+      - name: cart_units_sum
+        datatype: Integer
+        expression: { sql: "SUM(SHOPPING_CARTS.quantity_added)" }
+
+  - name: ORDERS
+    source: commerce_dw.commerce.orders
+    description: Customer sales order headers with channel attribution, fulfillment warehouse, and monetary totals.
+    primary_key: [order_number]
+    fields:
+      - name: order_number
+        datatype: String
+        expression: { sql: order_number }
+      - name: customer_id
+        datatype: String
+        expression: { sql: customer_id }
+      - name: session_id
+        datatype: String
+        expression: { sql: session_id }
+      - name: warehouse_code
+        datatype: String
+        expression: { sql: warehouse_code }
+      - name: promo_code
+        datatype: String
+        expression: { sql: promo_code }
+      - name: currency_code
+        datatype: String
+        expression: { sql: currency_code }
+      - name: gross_amount
+        datatype: Decimal
+        expression: { sql: gross_amount }
+      - name: net_amount
+        datatype: Decimal
+        expression: { sql: net_amount }
+      - name: tax_amount
+        datatype: Decimal
+        expression: { sql: tax_amount }
+      - name: shipping_fee
+        datatype: Decimal
+        expression: { sql: shipping_fee }
+      - name: ordered_at
+        datatype: DateTime
+        expression: { sql: ordered_at }
+    metrics:
+      - name: gross_sales_sum
+        datatype: Decimal
+        expression: { sql: "SUM(ORDERS.gross_amount)" }
+      - name: net_sales_sum
+        datatype: Decimal
+        expression: { sql: "SUM(ORDERS.net_amount)" }
+      - name: shipping_fee_sum
+        datatype: Decimal
+        expression: { sql: "SUM(ORDERS.shipping_fee)" }
+
+  - name: ORDER_LINES
+    source: commerce_dw.commerce.order_lines
+    description: Customer order line items capturing SKU quantities, realized unit price, discounts, and COGS.
+    primary_key: [order_number, line_seq]
+    fields:
+      - name: order_number
+        datatype: String
+        expression: { sql: order_number }
+      - name: line_seq
+        datatype: Integer
+        expression: { sql: line_seq }
+      - name: sku
+        datatype: String
+        expression: { sql: sku }
+      - name: ordered_qty
+        datatype: Integer
+        expression: { sql: ordered_qty }
+      - name: unit_selling_price
+        datatype: Decimal
+        expression: { sql: unit_selling_price }
+      - name: line_discount
+        datatype: Decimal
+        expression: { sql: line_discount }
+      - name: unit_cogs
+        datatype: Decimal
+        expression: { sql: unit_cogs }
+      - name: extended_cogs
+        datatype: Decimal
+        expression: { sql: extended_cogs }
+    metrics:
+      - name: units_sold_sum
+        datatype: Integer
+        expression: { sql: "SUM(ORDER_LINES.ordered_qty)" }
+      - name: line_cogs_sum
+        datatype: Decimal
+        expression: { sql: "SUM(ORDER_LINES.extended_cogs)" }
+      - name: line_discount_sum
+        datatype: Decimal
+        expression: { sql: "SUM(ORDER_LINES.line_discount)" }
+
+  - name: PAYMENTS
+    source: commerce_dw.finance.payments
+    description: Payment processor authorizations, captures, tokenized instruments, and gateway fees.
+    primary_key: [payment_id]
+    fields:
+      - name: payment_id
+        datatype: String
+        expression: { sql: payment_id }
+      - name: order_number
+        datatype: String
+        expression: { sql: order_number }
+      - name: payout_batch_id
+        datatype: String
+        expression: { sql: payout_batch_id }
+      - name: payment_method
+        datatype: String
+        expression: { sql: payment_method }
+      - name: instrument_token
+        datatype: String
+        expression: { sql: instrument_token }
+      - name: captured_amount
+        datatype: Decimal
+        expression: { sql: captured_amount }
+      - name: gateway_fee
+        datatype: Decimal
+        expression: { sql: gateway_fee }
+      - name: is_captured
+        datatype: Boolean
+        expression: { sql: is_captured }
+    metrics:
+      - name: captured_amount_sum
+        datatype: Decimal
+        expression: { sql: "SUM(PAYMENTS.captured_amount)" }
+      - name: gateway_fee_sum
+        datatype: Decimal
+        expression: { sql: "SUM(PAYMENTS.gateway_fee)" }
+
+  - name: REFUNDS
+    source: commerce_dw.finance.refunds
+    description: Customer return and commercial adjustment credit settlements with restock outcomes.
+    primary_key: [refund_id]
+    fields:
+      - name: refund_id
+        datatype: String
+        expression: { sql: refund_id }
+      - name: order_number
+        datatype: String
+        expression: { sql: order_number }
+      - name: payment_id
+        datatype: String
+        expression: { sql: payment_id }
+      - name: refund_reason
+        datatype: String
+        expression: { sql: refund_reason }
+      - name: refund_amount
+        datatype: Decimal
+        expression: { sql: refund_amount }
+      - name: is_restocked
+        datatype: Boolean
+        expression: { sql: is_restocked }
+    metrics:
+      - name: refund_amount_sum
+        datatype: Decimal
+        expression: { sql: "SUM(REFUNDS.refund_amount)" }
+
+  - name: PAYOUT_BATCHES
+    source: commerce_dw.finance.payout_batches
+    description: Merchant acquirer bank settlement batches reconciling captured payments net of processor fees.
+    primary_key: [batch_id]
+    fields:
+      - name: batch_id
+        datatype: String
+        expression: { sql: batch_id }
+      - name: net_payout_amount
+        datatype: Decimal
+        expression: { sql: net_payout_amount }
+      - name: settled_at
+        datatype: DateTime
+        expression: { sql: settled_at }
+    metrics:
+      - name: net_payout_sum
+        datatype: Decimal
+        expression: { sql: "SUM(PAYOUT_BATCHES.net_payout_amount)" }
+
+relationships:
+  - name: price_list_rates_to_products
+    from: PRICE_LIST_RATES
+    to: PRODUCTS
+    from_columns: [sku]
+    to_columns: [sku]
+    cardinality: ManyToOne
+
+  - name: stock_positions_to_warehouses
+    from: STOCK_POSITIONS
+    to: WAREHOUSES
+    from_columns: [warehouse_code]
+    to_columns: [warehouse_code]
+    cardinality: ManyToOne
+
+  - name: stock_positions_to_products
+    from: STOCK_POSITIONS
+    to: PRODUCTS
+    from_columns: [sku]
+    to_columns: [sku]
+    cardinality: ManyToOne
+
+  - name: replenishment_to_origin_warehouses
+    from: REPLENISHMENT_TRANSFERS
+    to: WAREHOUSES
+    from_columns: [origin_warehouse_code]
+    to_columns: [warehouse_code]
+    cardinality: ManyToOne
+
+  - name: replenishment_to_dest_warehouses
+    from: REPLENISHMENT_TRANSFERS
+    to: WAREHOUSES
+    from_columns: [destination_warehouse_code]
+    to_columns: [warehouse_code]
+    cardinality: ManyToOne
+
+  - name: replenishment_to_products
+    from: REPLENISHMENT_TRANSFERS
+    to: PRODUCTS
+    from_columns: [sku]
+    to_columns: [sku]
+    cardinality: ManyToOne
+
+  - name: web_sessions_to_customers
+    from: WEB_SESSIONS
+    to: CUSTOMERS
+    from_columns: [customer_id]
+    to_columns: [customer_id]
+    cardinality: ManyToOne
+
+  - name: web_events_to_web_sessions
+    from: WEB_EVENTS
+    to: WEB_SESSIONS
+    from_columns: [session_id]
+    to_columns: [session_id]
+    cardinality: ManyToOne
+
+  - name: web_events_to_products
+    from: WEB_EVENTS
+    to: PRODUCTS
+    from_columns: [sku]
+    to_columns: [sku]
+    cardinality: ManyToOne
+
+  - name: shopping_carts_to_web_sessions
+    from: SHOPPING_CARTS
+    to: WEB_SESSIONS
+    from_columns: [session_id]
+    to_columns: [session_id]
+    cardinality: ManyToOne
+
+  - name: shopping_carts_to_products
+    from: SHOPPING_CARTS
+    to: PRODUCTS
+    from_columns: [sku]
+    to_columns: [sku]
+    cardinality: ManyToOne
+
+  - name: orders_to_customers
+    from: ORDERS
+    to: CUSTOMERS
+    from_columns: [customer_id]
+    to_columns: [customer_id]
+    cardinality: ManyToOne
+
+  - name: orders_to_web_sessions
+    from: ORDERS
+    to: WEB_SESSIONS
+    from_columns: [session_id]
+    to_columns: [session_id]
+    cardinality: OneToOne
+
+  - name: orders_to_warehouses
+    from: ORDERS
+    to: WAREHOUSES
+    from_columns: [warehouse_code]
+    to_columns: [warehouse_code]
+    cardinality: ManyToOne
+
+  - name: orders_to_promotions
+    from: ORDERS
+    to: PROMOTIONS
+    from_columns: [promo_code]
+    to_columns: [promo_code]
+    cardinality: ManyToOne
+
+  - name: orders_to_order_lines
+    from: ORDERS
+    to: ORDER_LINES
+    from_columns: [order_number]
+    to_columns: [order_number]
+    cardinality: OneToMany
+
+  - name: order_lines_to_orders
+    from: ORDER_LINES
+    to: ORDERS
+    from_columns: [order_number]
+    to_columns: [order_number]
+    cardinality: ManyToOne
+
+  - name: order_lines_to_products
+    from: ORDER_LINES
+    to: PRODUCTS
+    from_columns: [sku]
+    to_columns: [sku]
+    cardinality: ManyToOne
+
+  - name: payments_to_orders
+    from: PAYMENTS
+    to: ORDERS
+    from_columns: [order_number]
+    to_columns: [order_number]
+    cardinality: ManyToOne
+
+  - name: payments_to_payout_batches
+    from: PAYMENTS
+    to: PAYOUT_BATCHES
+    from_columns: [payout_batch_id]
+    to_columns: [batch_id]
+    cardinality: ManyToOne
+
+  - name: refunds_to_orders
+    from: REFUNDS
+    to: ORDERS
+    from_columns: [order_number]
+    to_columns: [order_number]
+    cardinality: ManyToOne
+
+  - name: refunds_to_payments
+    from: REFUNDS
+    to: PAYMENTS
+    from_columns: [payment_id]
+    to_columns: [payment_id]
+    cardinality: ManyToOne
+
+metrics:
+  - name: gmv_total
+    display_name: Gross Merchandise Value (GMV)
+    description: Total gross merchandise value across placed customer orders prior to discounts and returns.
+    datatype: Decimal
+    extended_metadata:
+      desired_direction: higher_is_better
+    expression:
+      sql: "SUM(ORDERS.gross_amount)"
+
+  - name: net_merchandise_revenue
+    display_name: Net Merchandise Revenue
+    description: Realized order merchandise revenue after promotional discounts and settled customer refunds.
+    datatype: Decimal
+    extended_metadata:
+      desired_direction: higher_is_better
+    expression:
+      sql: "AGG(ORDERS.net_sales_sum) - AGG(REFUNDS.refund_amount_sum)"
+
+  - name: total_cogs
+    display_name: Total Cost of Goods Sold (COGS)
+    description: Extended cost of goods sold across fulfilled customer order lines.
+    datatype: Decimal
+    extended_metadata:
+      desired_direction: lower_is_better
+    expression:
+      sql: "SUM(ORDER_LINES.ordered_qty * ORDER_LINES.unit_cogs)"
+
+  - name: gross_margin_amount
+    display_name: Gross Margin Amount
+    description: Net merchandise revenue less extended cost of goods sold.
+    datatype: Decimal
+    extended_metadata:
+      desired_direction: higher_is_better
+    expression:
+      sql: "AGG(ORDERS.net_sales_sum) - AGG(REFUNDS.refund_amount_sum) - AGG(ORDER_LINES.line_cogs_sum)"
+
+  - name: gateway_fees_total
+    display_name: Payment Gateway Fees Total
+    description: Total acquirer and payment gateway processing fees incurred on captured transactions.
+    datatype: Decimal
+    extended_metadata:
+      desired_direction: lower_is_better
+    expression:
+      sql: "SUM(PAYMENTS.gateway_fee)"
+
+  - name: refunds_total
+    display_name: Customer Refunds Total
+    description: Total monetary value refunded to customers across settled credit memos.
+    datatype: Decimal
+    extended_metadata:
+      desired_direction: lower_is_better
+    expression:
+      sql: "SUM(REFUNDS.refund_amount)"
+
+  - name: contribution_margin
+    display_name: E-Commerce Contribution Margin (CM1)
+    description: Net merchandise and shipping revenue less refunds, COGS, and payment gateway fees.
+    datatype: Decimal
+    extended_metadata:
+      desired_direction: higher_is_better
+    expression:
+      sql: "AGG(ORDERS.net_sales_sum) + AGG(ORDERS.shipping_fee_sum) - AGG(REFUNDS.refund_amount_sum) - AGG(ORDER_LINES.line_cogs_sum) - AGG(PAYMENTS.gateway_fee_sum)"
+
+  - name: available_to_promise_units
+    display_name: Available-to-Promise (ATP) Units
+    description: Sellable physical on-hand inventory units net of open-order reservations across warehouses.
+    datatype: Integer
+    extended_metadata:
+      desired_direction: higher_is_better
+    expression:
+      sql: "AGG(STOCK_POSITIONS.total_on_hand_units) - AGG(STOCK_POSITIONS.total_reserved_units)"
+
+  - name: bounced_sessions_count
+    display_name: Bounced Web Sessions
+    description: Count of storefront web sessions terminating without multi-page or product engagement.
+    datatype: Integer
+    extended_metadata:
+      desired_direction: lower_is_better
+    expression:
+      sql: "SUM(WEB_SESSIONS.bounce_flag_int)"

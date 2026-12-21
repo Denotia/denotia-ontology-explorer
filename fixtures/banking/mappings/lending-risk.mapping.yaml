@@ -1,0 +1,198 @@
+version: "0.3.0.dev0"
+name: banking_lending_risk_mapping
+description: >-
+  Maps collateral assets, credit facilities, residential mortgages, compound
+  collateral pledges, ternary collateral-LTV links, and IFRS 9 ECL provisions
+  from retail_commercial_banking_sm onto the banking_lending_risk ontology.
+ontology_ref:
+  name: banking_lending_risk
+  iri: ../lending-risk/lending-risk.ontology.yaml
+semantic_model_ref:
+  name: retail_commercial_banking_sm
+  iri: ../banking.semantic_model.yaml
+concept_mappings:
+  - concept: CollateralAsset
+    object_mappings:
+      - referent_mappings:
+          - relationship: collateral_id
+            expression: COLLATERAL_ASSETS.collateral_id
+    link_mappings:
+      - object_mapping:
+          referent_mappings:
+            - relationship: collateral_id
+              expression: COLLATERAL_ASSETS.collateral_id
+        children:
+          - relationship: owner
+            object_mapping:
+              concept: BankingParty
+              referent_mappings:
+                - relationship: party_number
+                  expression: COLLATERAL_ASSETS.owner_party_number
+          - relationship: collateral_type
+            object_mapping:
+              concept: CollateralTypeCode
+              expression: COLLATERAL_ASSETS.collateral_type_code
+          - relationship: appraised_value
+            object_mapping:
+              concept: MonetaryBalance
+              expression: COLLATERAL_ASSETS.appraised_value
+          - relationship: currency
+            object_mapping:
+              concept: CurrencyCode
+              expression: COLLATERAL_ASSETS.currency_code
+
+  - concept: CreditFacility
+    object_mappings:
+      - referent_mappings:
+          - relationship: facility_number
+            expression: CREDIT_FACILITIES.facility_number
+    link_mappings:
+      - object_mapping:
+          referent_mappings:
+            - relationship: facility_number
+              expression: CREDIT_FACILITIES.facility_number WHERE ( CREDIT_FACILITIES.is_non_performing == TRUE )
+        relationship: non_performing
+      - object_mapping:
+          referent_mappings:
+            - relationship: facility_number
+              expression: CREDIT_FACILITIES.facility_number
+        children:
+          - relationship: borrower
+            object_mapping:
+              concept: BankingParty
+              referent_mappings:
+                - relationship: party_number
+                  expression: CREDIT_FACILITIES.borrower_party_number
+          - relationship: disbursement_account
+            object_mapping:
+              concept: BankAccount
+              referent_mappings:
+                - relationship: iban
+                  expression: CREDIT_FACILITIES.disbursement_iban
+          - relationship: originating_branch
+            object_mapping:
+              concept: BankBranch
+              referent_mappings:
+                - relationship: branch_code
+                  expression: CREDIT_FACILITIES.originating_branch_code
+          - relationship: currency
+            object_mapping:
+              concept: CurrencyCode
+              expression: CREDIT_FACILITIES.currency_code
+          - relationship: committed_limit
+            object_mapping:
+              concept: MonetaryBalance
+              expression: CREDIT_FACILITIES.committed_limit
+          - relationship: principal_outstanding
+            object_mapping:
+              concept: MonetaryBalance
+              expression: CREDIT_FACILITIES.principal_outstanding
+          - relationship: interest_income_ytd
+            object_mapping:
+              concept: MonetaryBalance
+              expression: CREDIT_FACILITIES.interest_income_ytd
+          - relationship: contractual_rate_bps
+            object_mapping:
+              concept: InterestRateBps
+              expression: CREDIT_FACILITIES.contractual_rate_bps
+      - object_mapping:
+          referent_mappings:
+            - relationship: facility_number
+              expression: COLLATERAL_PLEDGES.facility_number
+        children:
+          - object_mapping:
+              concept: CollateralAsset
+              referent_mappings:
+                - relationship: collateral_id
+                  expression: COLLATERAL_PLEDGES.collateral_id
+            children:
+              - relationship: secured_by_collateral_at_ltv
+                object_mapping:
+                  concept: LtvPercentage
+                  expression: COLLATERAL_PLEDGES.ltv_percentage
+
+  - concept: ResidentialMortgage
+    object_mappings:
+      - referent_mappings:
+          - relationship: facility_number
+            expression: CREDIT_FACILITIES.facility_number WHERE ( CREDIT_FACILITIES.facility_type == 'RESIDENTIAL_MORTGAGE' )
+    link_mappings:
+      - object_mapping:
+          referent_mappings:
+            - relationship: facility_number
+              expression: CREDIT_FACILITIES.facility_number WHERE ( CREDIT_FACILITIES.facility_type == 'RESIDENTIAL_MORTGAGE' )
+        children:
+          - relationship: property_country
+            object_mapping:
+              concept: CountryIsoCode
+              expression: CREDIT_FACILITIES.property_country_code
+
+  - concept: CollateralPledge
+    object_mappings:
+      - referent_mappings:
+          - relationship: facility
+            referent_mappings:
+              - relationship: facility_number
+                expression: COLLATERAL_PLEDGES.facility_number
+          - relationship: collateral
+            referent_mappings:
+              - relationship: collateral_id
+                expression: COLLATERAL_PLEDGES.collateral_id
+    link_mappings:
+      - object_mapping:
+          referent_mappings:
+            - relationship: facility
+              referent_mappings:
+                - relationship: facility_number
+                  expression: COLLATERAL_PLEDGES.facility_number
+            - relationship: collateral
+              referent_mappings:
+                - relationship: collateral_id
+                  expression: COLLATERAL_PLEDGES.collateral_id
+        children:
+          - relationship: pledged_amount
+            object_mapping:
+              concept: MonetaryBalance
+              expression: COLLATERAL_PLEDGES.pledged_amount
+          - relationship: ltv_ratio
+            object_mapping:
+              concept: LtvPercentage
+              expression: COLLATERAL_PLEDGES.ltv_percentage
+
+  - concept: Ifrs9RiskProvision
+    object_mappings:
+      - referent_mappings:
+          - relationship: provision_id
+            expression: IFRS9_PROVISIONS.provision_id
+    link_mappings:
+      - object_mapping:
+          referent_mappings:
+            - relationship: provision_id
+              expression: IFRS9_PROVISIONS.provision_id
+        children:
+          - relationship: assessed_facility
+            object_mapping:
+              concept: CreditFacility
+              referent_mappings:
+                - relationship: facility_number
+                  expression: IFRS9_PROVISIONS.facility_number
+          - relationship: ifrs9_stage
+            object_mapping:
+              concept: Ifrs9StageCode
+              expression: IFRS9_PROVISIONS.ifrs9_stage_code
+          - relationship: probability_of_default
+            object_mapping:
+              concept: ProbabilityOfDefault
+              expression: IFRS9_PROVISIONS.pd_rate
+          - relationship: loss_given_default
+            object_mapping:
+              concept: LossGivenDefault
+              expression: IFRS9_PROVISIONS.lgd_rate
+          - relationship: exposure_at_default
+            object_mapping:
+              concept: MonetaryBalance
+              expression: IFRS9_PROVISIONS.ead_amount
+          - relationship: expected_credit_loss
+            object_mapping:
+              concept: MonetaryBalance
+              expression: IFRS9_PROVISIONS.ecl_allowance

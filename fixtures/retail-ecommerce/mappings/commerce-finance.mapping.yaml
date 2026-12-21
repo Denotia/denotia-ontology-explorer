@@ -1,0 +1,220 @@
+version: "0.3.0.dev0"
+name: retail_commerce_finance_mapping
+description: >-
+  Maps the retail_commerce_finance ontology (customer orders, compound-key order lines
+  with COGS, payment gateway captures, refunds, and payout reconciliations) onto retail_ecommerce_sm.
+ontology_ref:
+  name: retail_commerce_finance
+  iri: ../commerce-finance/commerce-finance.ontology.yaml
+semantic_model_ref:
+  name: retail_ecommerce_sm
+  iri: ../retail_ecommerce.semantic_model.yaml
+concept_mappings:
+  - concept: CustomerOrder
+    object_mappings:
+      - referent_mappings:
+          - relationship: order_number
+            expression: ORDERS.order_number
+    link_mappings:
+      - object_mapping:
+          referent_mappings:
+            - relationship: order_number
+              expression: ORDERS.order_number
+        children:
+          - relationship: placed_by
+            object_mapping:
+              concept: Customer
+              referent_mappings:
+                - relationship: customer_id
+                  expression: ORDERS.customer_id
+          - relationship: attributed_session
+            object_mapping:
+              concept: WebSession
+              referent_mappings:
+                - relationship: session_id
+                  expression: ORDERS.session_id
+          - relationship: fulfillment_warehouse
+            object_mapping:
+              concept: Warehouse
+              referent_mappings:
+                - relationship: warehouse_code
+                  expression: ORDERS.warehouse_code
+          - relationship: applied_promotion
+            object_mapping:
+              concept: Promotion
+              referent_mappings:
+                - relationship: promo_code
+                  expression: ORDERS.promo_code
+          - relationship: currency
+            object_mapping:
+              concept: CurrencyCode
+              expression: ORDERS.currency_code
+          - relationship: gross_amount
+            object_mapping:
+              concept: MoneyAmount
+              expression: ORDERS.gross_amount
+          - relationship: net_amount
+            object_mapping:
+              concept: MoneyAmount
+              expression: ORDERS.net_amount
+          - relationship: tax_amount
+            object_mapping:
+              concept: MoneyAmount
+              expression: ORDERS.tax_amount
+          - relationship: shipping_fee
+            object_mapping:
+              concept: MoneyAmount
+              expression: ORDERS.shipping_fee
+          - relationship: ordered_at
+            object_mapping:
+              concept: EventTimestamp
+              expression: ORDERS.ordered_at
+
+  - concept: OrderLine
+    object_mappings:
+      - referent_mappings:
+          - relationship: order
+            referent_mappings:
+              - relationship: order_number
+                expression: ORDER_LINES.order_number
+          - relationship: line_seq
+            expression: ORDER_LINES.line_seq
+    link_mappings:
+      - object_mapping:
+          referent_mappings:
+            - relationship: order
+              referent_mappings:
+                - relationship: order_number
+                  expression: ORDER_LINES.order_number
+            - relationship: line_seq
+              expression: ORDER_LINES.line_seq
+        children:
+          - relationship: product
+            object_mapping:
+              concept: Product
+              referent_mappings:
+                - relationship: sku
+                  expression: ORDER_LINES.sku
+          - relationship: ordered_qty
+            object_mapping:
+              concept: UnitQuantity
+              expression: ORDER_LINES.ordered_qty
+          - relationship: unit_selling_price
+            object_mapping:
+              concept: MoneyAmount
+              expression: ORDER_LINES.unit_selling_price
+          - relationship: line_discount
+            object_mapping:
+              concept: MoneyAmount
+              expression: ORDER_LINES.line_discount
+          - relationship: unit_cogs
+            object_mapping:
+              concept: MoneyAmount
+              expression: ORDER_LINES.unit_cogs
+
+  - concept: PaymentTransaction
+    object_mappings:
+      - referent_mappings:
+          - relationship: payment_id
+            expression: PAYMENTS.payment_id
+    link_mappings:
+      - object_mapping:
+          referent_mappings:
+            - relationship: payment_id
+              expression: "PAYMENTS.payment_id WHERE ( PAYMENTS.is_captured == TRUE )"
+        relationship: captured
+      - object_mapping:
+          referent_mappings:
+            - relationship: payment_id
+              expression: PAYMENTS.payment_id
+        children:
+          - relationship: settles_order
+            object_mapping:
+              concept: CustomerOrder
+              referent_mappings:
+                - relationship: order_number
+                  expression: PAYMENTS.order_number
+          - relationship: payment_method
+            object_mapping:
+              concept: PaymentMethodCode
+              expression: PAYMENTS.payment_method
+          - relationship: instrument_token
+            object_mapping:
+              concept: PaymentToken
+              expression: PAYMENTS.instrument_token
+          - relationship: captured_amount
+            object_mapping:
+              concept: MoneyAmount
+              expression: PAYMENTS.captured_amount
+          - relationship: gateway_fee
+            object_mapping:
+              concept: MoneyAmount
+              expression: PAYMENTS.gateway_fee
+
+  - concept: RefundSettlement
+    object_mappings:
+      - referent_mappings:
+          - relationship: refund_id
+            expression: REFUNDS.refund_id
+    link_mappings:
+      - object_mapping:
+          referent_mappings:
+            - relationship: refund_id
+              expression: "REFUNDS.refund_id WHERE ( REFUNDS.is_restocked == TRUE )"
+        relationship: restocked
+      - object_mapping:
+          referent_mappings:
+            - relationship: refund_id
+              expression: REFUNDS.refund_id
+        children:
+          - relationship: order
+            object_mapping:
+              concept: CustomerOrder
+              referent_mappings:
+                - relationship: order_number
+                  expression: REFUNDS.order_number
+          - relationship: original_payment
+            object_mapping:
+              concept: PaymentTransaction
+              referent_mappings:
+                - relationship: payment_id
+                  expression: REFUNDS.payment_id
+          - relationship: refund_reason
+            object_mapping:
+              concept: RefundReasonCode
+              expression: REFUNDS.refund_reason
+          - relationship: refund_amount
+            object_mapping:
+              concept: MoneyAmount
+              expression: REFUNDS.refund_amount
+
+  - concept: PayoutReconciliation
+    object_mappings:
+      - referent_mappings:
+          - relationship: batch_id
+            expression: PAYOUT_BATCHES.batch_id
+    link_mappings:
+      - object_mapping:
+          referent_mappings:
+            - relationship: batch_id
+              expression: PAYOUT_BATCHES.batch_id
+        children:
+          - relationship: net_payout_amount
+            object_mapping:
+              concept: MoneyAmount
+              expression: PAYOUT_BATCHES.net_payout_amount
+          - relationship: settled_at
+            object_mapping:
+              concept: EventTimestamp
+              expression: PAYOUT_BATCHES.settled_at
+      - object_mapping:
+          referent_mappings:
+            - relationship: batch_id
+              expression: PAYMENTS.payout_batch_id
+        children:
+          - relationship: includes_payment
+            object_mapping:
+              concept: PaymentTransaction
+              referent_mappings:
+                - relationship: payment_id
+                  expression: PAYMENTS.payment_id

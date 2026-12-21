@@ -1,0 +1,7 @@
+version: "0.3.0.dev0"
+name: dup_key_ontology
+ontology:
+  - concept: Invoice
+    type: EntityType
+    description: First description
+    description: Accidental duplicate description key

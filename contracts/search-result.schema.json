@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://denotia.io/schemas/ontology-viewer/contracts/search-result.schema.json",
+  "title": "Denotia Ontology Explorer Search Result",
+  "type": "object",
+  "required": [
+    "nodeId",
+    "label",
+    "kind",
+    "layer",
+    "group",
+    "score",
+    "matches"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "nodeId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1
+    },
+    "qualifiedName": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "domainId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "kind": {
+      "type": "string"
+    },
+    "layer": {
+      "enum": [
+        "ontological",
+        "logical",
+        "physical",
+        "companion"
+      ]
+    },
+    "group": {
+      "enum": [
+        "business_concepts",
+        "relationships",
+        "vocabulary_and_glossary",
+        "metrics_and_derivations",
+        "datasets_and_fields"
+      ]
+    },
+    "score": {
+      "type": "number",
+      "minimum": 0
+    },
+    "matches": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "field",
+          "value",
+          "matchClass",
+          "explanation"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "enum": [
+              "preferredLabel",
+              "qualifiedName",
+              "localName",
+              "synonyms",
+              "profileTerms",
+              "vocabularyValues",
+              "iri",
+              "verbalizes",
+              "definition",
+              "aiExamples"
+            ]
+          },
+          "language": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "value": {
+            "type": "string"
+          },
+          "matchClass": {
+            "enum": [
+              "exact",
+              "prefix",
+              "token",
+              "fuzzy"
+            ]
+          },
+          "explanation": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ranges": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          }
+        }
+      }
+    }
+  }
+}

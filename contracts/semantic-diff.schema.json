@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://denotia.io/schemas/ontology-viewer/contracts/semantic-diff.schema.json",
+  "title": "Semantic Workspace Diff and Downstream Contract Impact Report",
+  "description": "Classifies changes between two CanonicalGraph snapshots into breaking, additive, and editorial categories and lists affected downstream contracts.",
+  "type": "object",
+  "required": ["baseWorkspaceId", "headWorkspaceId", "hasBreakingChanges", "changes", "impactedContracts"],
+  "additionalProperties": false,
+  "properties": {
+    "baseWorkspaceId": { "type": "string", "minLength": 1 },
+    "headWorkspaceId": { "type": "string", "minLength": 1 },
+    "hasBreakingChanges": { "type": "boolean" },
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["changeId", "impactClass", "operation", "targetId", "kind", "summary"],
+        "additionalProperties": false,
+        "properties": {
+          "changeId": { "type": "string", "minLength": 1 },
+          "impactClass": { "enum": ["breaking", "additive", "editorial"] },
+          "operation": {
+            "enum": [
+              "added",
+              "removed",
+              "type_changed",
+              "multiplicity_narrowed",
+              "multiplicity_widened",
+              "identify_by_changed",
+              "definition_updated",
+              "mapping_changed"
+            ]
+          },
+          "targetId": { "type": "string", "minLength": 1 },
+          "kind": { "type": "string", "minLength": 1 },
+          "summary": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "impactedContracts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["contractId", "affectedFieldCount", "affectedVocabularyCount", "details"],
+        "additionalProperties": false,
+        "properties": {
+          "contractId": { "type": "string", "minLength": 1 },
+          "affectedFieldCount": { "type": "integer", "minimum": 0 },
+          "affectedVocabularyCount": { "type": "integer", "minimum": 0 },
+          "details": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    }
+  }
+}

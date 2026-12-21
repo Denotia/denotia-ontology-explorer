@@ -1,0 +1,8 @@
+version: "0.3.0.dev0"
+name: bad_qname_ontology
+prefixes:
+  foaf: "http://xmlns.com/foaf/0.1/"
+ontology:
+  - concept: Person
+    type: EntityType
+    iri: schema:Person

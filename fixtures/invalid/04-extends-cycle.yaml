@@ -1,0 +1,9 @@
+version: "0.3.0.dev0"
+name: cyclic_extends_ontology
+ontology:
+  - concept: Alpha
+    type: EntityType
+    extends: [Beta]
+  - concept: Beta
+    type: EntityType
+    extends: [Alpha]

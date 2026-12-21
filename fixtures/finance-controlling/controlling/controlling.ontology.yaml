@@ -1,0 +1,200 @@
+version: "0.3.0.dev0"
+name: finance_controlling
+description: >-
+  Management Controlling (CO) ontology covering profit centers, cost centers,
+  primary and secondary cost elements, percentage-based overhead allocation rules,
+  periodic cost center budgets, and controlling assignments on ledger lines.
+ontology:
+  - concept: CostCenterCode
+    type: ValueType
+    description: "Identifier of an organizational cost responsibility unit."
+    extends: [String]
+
+  - concept: ProfitCenterCode
+    type: ValueType
+    description: "Identifier of an internal management unit evaluated on operating profitability."
+    extends: [String]
+
+  - concept: CostElementCode
+    type: ValueType
+    description: "Controlling cost/revenue element code categorizing resource consumption."
+    extends: [String]
+
+  - concept: AllocationWeight
+    type: ValueType
+    description: "Percentage weight between 0 and 100 governing shared-service overhead distribution."
+    extends: [Decimal]
+    requires:
+      - "AllocationWeight >= 0"
+      - "AllocationWeight <= 100"
+
+  - concept: BudgetScenarioCode
+    type: ValueType
+    description: "Planning version code (ANNUAL_OPERATING_PLAN, ROLLING_FORECAST, ZERO_BASED_BASELINE)."
+    extends: [String]
+
+  - concept: ProfitCenter
+    type: EntityType
+    description: "Management-accounting business unit responsible for revenue, margin, and operating profit."
+    identify_by: [profit_center_code]
+    relationships:
+      - name: profit_center_code
+        roles:
+          - concept: ProfitCenterCode
+        multiplicity: OneToOne
+        verbalizes:
+          - "{ProfitCenter} is identified by {ProfitCenterCode}"
+      - name: profit_center_name
+        roles:
+          - concept: String
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{ProfitCenter} is named {String}"
+      - name: legal_entity
+        roles:
+          - concept: LegalEntity
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{ProfitCenter} operates within {LegalEntity}"
+
+  - concept: CostCenter
+    type: EntityType
+    description: "Organizational unit collecting departmental expenses and allocating shared overhead to profit centers."
+    identify_by: [cost_center_code]
+    relationships:
+      - name: cost_center_code
+        roles:
+          - concept: CostCenterCode
+        multiplicity: OneToOne
+        verbalizes:
+          - "{CostCenter} is identified by {CostCenterCode}"
+      - name: cost_center_name
+        roles:
+          - concept: String
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{CostCenter} is named {String}"
+      - name: legal_entity
+        roles:
+          - concept: LegalEntity
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{CostCenter} belongs to {LegalEntity}"
+      - name: profit_center
+        roles:
+          - concept: ProfitCenter
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{CostCenter} rolls up to {ProfitCenter}"
+      - name: allocates_overhead_to
+        description: "Ternary assessment rule distributing cost center overhead across receiving profit centers by percentage weight."
+        roles:
+          - concept: ProfitCenter
+          - concept: AllocationWeight
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{CostCenter} allocates overhead to {ProfitCenter} at weight {AllocationWeight}"
+
+  - concept: CostElement
+    type: EntityType
+    description: "Controlling cost carrier linking general ledger expense/revenue accounts to fixed vs. variable cost behavior."
+    identify_by: [cost_element_code]
+    relationships:
+      - name: cost_element_code
+        roles:
+          - concept: CostElementCode
+        multiplicity: OneToOne
+        verbalizes:
+          - "{CostElement} is identified by {CostElementCode}"
+      - name: cost_element_name
+        roles:
+          - concept: String
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{CostElement} is named {String}"
+      - name: gl_account
+        roles:
+          - concept: GlAccount
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{CostElement} mirrors primary {GlAccount}"
+      - name: variable_cost
+        description: "Unary flag indicating cost varies proportionally with activity or sales volume."
+        verbalizes:
+          - "{CostElement} behaves as a variable cost"
+
+  - concept: CostCenterBudget
+    type: EntityType
+    description: "Authorized periodic cost envelope comparing planned, actual, and committed purchase-order spend."
+    identify_by: [cost_center, fiscal_period]
+    relationships:
+      - name: cost_center
+        roles:
+          - concept: CostCenter
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{CostCenterBudget} governs {CostCenter}"
+      - name: fiscal_period
+        roles:
+          - concept: FiscalPeriod
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{CostCenterBudget} applies to {FiscalPeriod}"
+      - name: budget_scenario
+        roles:
+          - concept: BudgetScenarioCode
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{CostCenterBudget} belongs to scenario {BudgetScenarioCode}"
+      - name: planned_amount
+        roles:
+          - concept: PostingAmount
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{CostCenterBudget} authorizes planned spend of {PostingAmount}"
+      - name: actual_amount
+        roles:
+          - concept: PostingAmount
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{CostCenterBudget} records actual spend of {PostingAmount}"
+      - name: committed_amount
+        roles:
+          - concept: PostingAmount
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{CostCenterBudget} holds open commitments of {PostingAmount}"
+      - name: over_budget
+        description: "Unary flag raised when actual plus committed spend exceeds authorized planned spend."
+        verbalizes:
+          - "{CostCenterBudget} exceeds authorized budget"
+
+  - concept: JournalLineCostAssignment
+    type: EntityType
+    description: "Controlling account assignment attributing a ledger posting line to a cost center, profit center, and cost element."
+    identify_by: [journal_line, cost_center]
+    relationships:
+      - name: journal_line
+        roles:
+          - concept: JournalLine
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{JournalLineCostAssignment} assigns controlling object to {JournalLine}"
+      - name: cost_center
+        roles:
+          - concept: CostCenter
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{JournalLineCostAssignment} charges {CostCenter}"
+      - name: profit_center
+        roles:
+          - concept: ProfitCenter
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{JournalLineCostAssignment} attributes margin impact to {ProfitCenter}"
+      - name: cost_element
+        roles:
+          - concept: CostElement
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{JournalLineCostAssignment} classifies spend under {CostElement}"

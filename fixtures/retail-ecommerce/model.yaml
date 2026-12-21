@@ -1,0 +1,30 @@
+model:
+  name: Omnichannel Retail & E-Commerce
+  version: 0.1.0
+  ontology_format_version: 0.3.0.dev0
+  glossary: vocabularies/glossary.yaml
+  business_vocabularies: vocabularies/business-vocabularies.yaml
+  external_standards: standards/external-standards.yaml
+  derivations:
+    - id: retail_metrics
+      file: derivations/retail-derivations.yaml
+  business_rules:
+    - id: retail_controls
+      file: rules/retail-business-rules.yaml
+  domains:
+    - id: catalog
+      namespace: retail.catalog
+      ontology: catalog/catalog.ontology.yaml
+      depends_on: []
+    - id: web_tracking
+      namespace: retail.web
+      ontology: web-tracking/web-tracking.ontology.yaml
+      depends_on: [catalog]
+    - id: inventory
+      namespace: retail.inventory
+      ontology: inventory/inventory.ontology.yaml
+      depends_on: [catalog]
+    - id: commerce_finance
+      namespace: retail.finance
+      ontology: commerce-finance/commerce-finance.ontology.yaml
+      depends_on: [catalog, web_tracking, inventory]

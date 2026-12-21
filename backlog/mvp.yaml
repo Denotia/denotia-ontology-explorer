@@ -1,0 +1,120 @@
+product: denotia-ontology-explorer
+version: 2.2.0
+phases:
+  - phase: P1
+    name: "Local Apache Ossie Viewer & Local Format Converters (Apache-2.0)"
+    slices: [S0, S1, S2, S3, S4_LOCAL_CONVERTERS]
+
+slices:
+  - id: S0
+    phase: P1
+    name: Monorepo Harness, Contracts, and Golden Characterization Corpus
+    requirements:
+      - REQ-IMP-006
+      - REQ-IMP-007
+      - REQ-IMP-008
+    exit: >-
+      npm monorepo (packages/core, packages/converters-local, packages/ui-workbench,
+      apps/local-explorer), strict TypeScript/ESLint core-vs-UI boundary rules, offline Ajv
+      schema registry (Ossie 0.3.0.dev0, 0.2.0.dev0, companion schemas), golden test fixtures,
+      and traceability CI gate are green.
+
+  - id: S1
+    phase: P1
+    name: Import, Validation, Canonical Graph, and Multilayer Concept Explorer
+    requirements:
+      - REQ-IMP-001
+      - REQ-IMP-002
+      - REQ-IMP-003
+      - REQ-IMP-004
+      - REQ-IMP-005
+      - REQ-CON-001
+      - REQ-CON-002
+      - REQ-CON-003
+      - REQ-CON-004
+      - REQ-CON-005
+      - REQ-CON-006
+      - REQ-CON-007
+      - REQ-CON-009
+      - REQ-CON-010
+      - REQ-CON-011
+      - REQ-DEF-001
+      - REQ-DEF-002
+      - REQ-DEF-004
+      - REQ-DEF-005
+      - REQ-VIEW-005
+      - REQ-VIEW-006
+      - REQ-VIEW-008
+    exit: >-
+      Users import single files, folders, or ZIP workspaces locally; inspect diagnostics;
+      explore EntityTypes, ValueTypes, inherited closure, ORM n-ary role boxes, verbalizations,
+      Definition | Canonical IR toggle, and provenance in synchronized Graph and Table views.
+
+  - id: S2
+    phase: P1
+    name: Local Worker Search, Profiles, Vocabularies, and Read-Only Companion Context
+    requirements:
+      - REQ-SRH-001
+      - REQ-SRH-002
+      - REQ-SRH-003
+      - REQ-SRH-004
+      - REQ-SRH-005
+      - REQ-SRH-006
+      - REQ-SRH-007
+      - REQ-PRO-001
+      - REQ-PRO-002
+      - REQ-PRO-003
+      - REQ-PRO-004
+      - REQ-VOC-001
+      - REQ-VOC-002
+      - REQ-VOC-003
+      - REQ-VOC-004
+      - REQ-VOC-005
+      - REQ-VOC-006
+    exit: >-
+      Users find concepts in <150ms via synonyms, verbalizations, and ASCII-folded
+      multilingual profile terms, and inspect country profiles, glossaries, open
+      vocabularies, business rules, external standards, reference data, and semantic gaps.
+
+  - id: S3
+    phase: P1
+    name: Three-Layer Mappings, Technical Lineage, Swimlanes, Diff, and Comparison
+    requirements:
+      - REQ-MAP-001
+      - REQ-MAP-002
+      - REQ-MAP-003
+      - REQ-MAP-004
+      - REQ-MAP-005
+      - REQ-DER-001
+      - REQ-DER-002
+      - REQ-DER-003
+      - REQ-DER-004
+      - REQ-DER-005
+      - REQ-DER-006
+      - REQ-CON-008
+      - REQ-DEF-003
+      - REQ-VIEW-001
+      - REQ-VIEW-002
+      - REQ-VIEW-003
+      - REQ-VIEW-004
+      - REQ-VIEW-007
+      - REQ-VIEW-009
+      - REQ-VIEW-010
+    exit: >-
+      Users trace Ontological concepts through object/referent/link mapping trees to Logical
+      Ossie SQL datasets/fields/metrics and Physical tables, view 5-strata swimlanes, compare
+      vA <-> vB diffs and 4 pinned concepts, switch curated viewpoints, export SVG/CSV/JSON
+      + llms-full.txt, and run headless workspace:check CLI diagnostics.
+
+  - id: S4_LOCAL_CONVERTERS
+    phase: P1
+    name: Standalone Local Format Converters & Fidelity Reports
+    requirements:
+      - REQ-CNV-001
+      - REQ-CNV-002
+      - REQ-CNV-003
+      - REQ-CNV-004
+    exit: >-
+      Users convert locally between Ossie and OWL/RDF/Turtle/JSON-LD, Mermaid, DBML,
+      JSON Schema, ODCS v3.x, OSSIE_SQL_2026 DDL, and upgrade 0.2.0.dev0 / embedded mappings
+      to 0.3.0.dev0 standalone files with explicit Conversion Fidelity Reports.

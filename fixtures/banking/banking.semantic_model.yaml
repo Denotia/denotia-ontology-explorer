@@ -1,0 +1,769 @@
+version: "0.3.0.dev0"
+name: retail_commercial_banking_sm
+description: >-
+  Enterprise logical semantic model over the core banking data warehouse covering
+  branches, KYC parties, CASA and term deposit accounts, joint mandates, payment
+  cards, ISO 20022 payment instructions, watchlist screenings, AML alerts, credit
+  facilities, collateral pledges, and IFRS 9 ECL provisions.
+datasets:
+  - name: BRANCHES
+    source: core_banking_dw.party_ref.branches
+    description: Retail branch network and commercial booking centers.
+    primary_key: [branch_code]
+    fields:
+      - name: branch_code
+        description: Unique internal booking branch code.
+        datatype: String
+        expression:
+          sql: branch_code
+      - name: branch_name
+        description: Official branch or corporate center name.
+        datatype: String
+        expression:
+          sql: branch_name
+      - name: swift_bic
+        description: ISO 9362 SWIFT BIC assigned to the branch.
+        datatype: String
+        expression:
+          sql: swift_bic
+      - name: country_code
+        description: ISO 3166-1 alpha-2 country code of branch operations.
+        datatype: String
+        expression:
+          sql: country_code
+    metrics:
+      - name: branch_count
+        display_name: Active Booking Branches
+        description: Count of distinct booking branches in the network.
+        datatype: Integer
+        expression:
+          sql: COUNT(BRANCHES.branch_code)
+        extended_metadata:
+          desired_direction: neutral
+
+  - name: BANK_PARTIES
+    source: core_banking_dw.party_kyc.bank_parties
+    description: Retail customers and commercial legal entities onboarded with KYC/AML attributes.
+    primary_key: [party_number]
+    fields:
+      - name: party_number
+        description: Canonical core-banking party identifier.
+        datatype: String
+        expression:
+          sql: party_number
+      - name: legal_name
+        description: Verified legal entity name or individual full name.
+        datatype: String
+        expression:
+          sql: legal_name
+      - name: kyc_risk_tier
+        description: Assigned KYC due-diligence risk tier (LOW, STANDARD, HIGH, PROHIBITED).
+        datatype: String
+        expression:
+          sql: kyc_risk_tier
+      - name: domicile_country
+        description: Verified country of domicile (ISO 3166-1 alpha-2).
+        datatype: String
+        expression:
+          sql: domicile_country
+      - name: home_branch_code
+        description: Relationship-owning branch code.
+        datatype: String
+        expression:
+          sql: home_branch_code
+      - name: is_pep_flagged
+        description: True when the party or beneficial owner is a Politically Exposed Person.
+        datatype: Boolean
+        expression:
+          sql: is_pep_flagged
+    metrics:
+      - name: pep_party_count
+        display_name: PEP-Flagged Parties
+        description: Count of onboarded parties flagged as Politically Exposed Persons.
+        datatype: Integer
+        expression:
+          sql: SUM(CASE WHEN BANK_PARTIES.is_pep_flagged = TRUE THEN 1 ELSE 0 END)
+        extended_metadata:
+          desired_direction: lower_is_better
+
+  - name: BANK_ACCOUNTS
+    source: core_banking_dw.deposits.bank_accounts
+    description: Customer current (CASA) and term deposit accounts keyed by IBAN.
+    primary_key: [iban]
+    fields:
+      - name: iban
+        description: ISO 13616 International Bank Account Number.
+        datatype: String
+        expression:
+          sql: iban
+      - name: account_product_type
+        description: Product subtype discriminator (CURRENT, SAVINGS, TERM_DEPOSIT).
+        datatype: String
+        expression:
+          sql: account_product_type
+      - name: primary_party_number
+        description: Party number of the primary legal account holder.
+        datatype: String
+        expression:
+          sql: primary_party_number
+      - name: domicile_branch_code
+        description: Branch code where the deposit ledger is domiciled.
+        datatype: String
+        expression:
+          sql: domicile_branch_code
+      - name: currency_code
+        description: ISO 4217 account currency code.
+        datatype: String
+        expression:
+          sql: currency_code
+      - name: ledger_balance
+        description: End-of-day settled accounting balance.
+        datatype: Decimal
+        expression:
+          sql: ledger_balance
+      - name: available_balance
+        description: Intraday spendable balance net of holds.
+        datatype: Decimal
+        expression:
+          sql: available_balance
+      - name: accrued_rate_bps
+        description: Deposit interest rate in basis points.
+        datatype: Decimal
+        expression:
+          sql: accrued_rate_bps
+      - name: interest_expense_ytd
+        description: Year-to-date deposit interest expense paid or accrued.
+        datatype: Decimal
+        expression:
+          sql: interest_expense_ytd
+      - name: overdraft_limit
+        description: Approved overdraft limit on transactional current accounts.
+        datatype: Decimal
+        expression:
+          sql: overdraft_limit
+      - name: maturity_date
+        description: Contractual maturity date for fixed-term deposits.
+        datatype: Date
+        expression:
+          sql: maturity_date
+      - name: is_frozen
+        description: True when legal or AML compliance hold blocks outbound debits.
+        datatype: Boolean
+        expression:
+          sql: is_frozen
+    metrics:
+      - name: account_ledger_balance_sum
+        display_name: Total Account Ledger Balance
+        description: Sum of settled ledger balances across deposit accounts.
+        datatype: Decimal
+        expression:
+          sql: SUM(BANK_ACCOUNTS.ledger_balance)
+        extended_metadata:
+          desired_direction: higher_is_better
+      - name: account_interest_expense_sum
+        display_name: Account Deposit Interest Expense YTD
+        description: Sum of year-to-date deposit interest expense across customer accounts.
+        datatype: Decimal
+        expression:
+          sql: SUM(BANK_ACCOUNTS.interest_expense_ytd)
+        extended_metadata:
+          desired_direction: lower_is_better
+
+  - name: ACCOUNT_JOINT_HOLDERS
+    source: core_banking_dw.deposits.account_joint_holders
+    description: Bridge relation recording many-to-many joint account co-holders.
+    primary_key: [iban, party_number]
+    fields:
+      - name: iban
+        description: IBAN of the jointly held bank account.
+        datatype: String
+        expression:
+          sql: iban
+      - name: party_number
+        description: Party number of the authorized joint holder.
+        datatype: String
+        expression:
+          sql: party_number
+      - name: mandate_signing_rule
+        description: Signing authority rule (EITHER_TO_SIGN, BOTH_TO_SIGN).
+        datatype: String
+        expression:
+          sql: mandate_signing_rule
+    metrics:
+      - name: joint_mandate_count
+        display_name: Joint Holder Mandates
+        description: Count of active joint-holder mandate links.
+        datatype: Integer
+        expression:
+          sql: COUNT(ACCOUNT_JOINT_HOLDERS.party_number)
+        extended_metadata:
+          desired_direction: neutral
+
+  - name: PAYMENT_CARDS
+    source: core_banking_dw.cards.payment_cards
+    description: Tokenized debit and commercial payment cards linked to funding accounts.
+    primary_key: [card_token]
+    fields:
+      - name: card_token
+        description: PCI-DSS surrogate card token.
+        datatype: String
+        expression:
+          sql: card_token
+      - name: funding_iban
+        description: IBAN of the bank account debited upon card settlement.
+        datatype: String
+        expression:
+          sql: funding_iban
+      - name: cardholder_party_number
+        description: Party number of the authorized cardholder.
+        datatype: String
+        expression:
+          sql: cardholder_party_number
+      - name: daily_spending_limit
+        description: Daily authorization spending limit in account currency.
+        datatype: Decimal
+        expression:
+          sql: daily_spending_limit
+      - name: contactless_enabled
+        description: True when contactless NFC payments are active on the card.
+        datatype: Boolean
+        expression:
+          sql: contactless_enabled
+    metrics:
+      - name: issued_card_count
+        display_name: Issued Payment Cards
+        description: Total number of tokenized payment cards on book.
+        datatype: Integer
+        expression:
+          sql: COUNT(PAYMENT_CARDS.card_token)
+        extended_metadata:
+          desired_direction: higher_is_better
+
+  - name: PAYMENT_INSTRUCTIONS
+    source: core_banking_dw.payments.payment_instructions
+    description: Domestic and cross-border payment instructions across SEPA, SWIFT, ACH, and card rails.
+    primary_key: [instruction_id]
+    fields:
+      - name: instruction_id
+        description: End-to-end payment instruction identifier (UETR or clearing ID).
+        datatype: String
+        expression:
+          sql: instruction_id
+      - name: debtor_iban
+        description: Debited originator account IBAN.
+        datatype: String
+        expression:
+          sql: debtor_iban
+      - name: creditor_iban
+        description: Credited beneficiary account IBAN.
+        datatype: String
+        expression:
+          sql: creditor_iban
+      - name: instructed_amount
+        description: Gross payment transfer amount.
+        datatype: Decimal
+        expression:
+          sql: instructed_amount
+      - name: currency_code
+        description: ISO 4217 transfer currency code.
+        datatype: String
+        expression:
+          sql: currency_code
+      - name: payment_rail_code
+        description: Clearing rail code (SEPA_INST, SWIFT_MX, DOMESTIC_ACH, CARD_NETWORK).
+        datatype: String
+        expression:
+          sql: payment_rail_code
+      - name: settled_at
+        description: Settlement timestamp in UTC.
+        datatype: DateTime
+        expression:
+          sql: settled_at
+      - name: correspondent_bic
+        description: Intermediary correspondent bank SWIFT BIC when routed cross-border.
+        datatype: String
+        expression:
+          sql: correspondent_bic
+      - name: sanctions_cleared
+        description: True when mandatory pre-settlement sanctions screening cleared the payment.
+        datatype: Boolean
+        expression:
+          sql: sanctions_cleared
+    metrics:
+      - name: gross_instructed_volume
+        display_name: Gross Instructed Payment Volume
+        description: Sum of instructed payment amounts across all payment rails.
+        datatype: Decimal
+        expression:
+          sql: SUM(PAYMENT_INSTRUCTIONS.instructed_amount)
+        extended_metadata:
+          desired_direction: higher_is_better
+
+  - name: WATCHLIST_SCREENINGS
+    source: core_banking_dw.payments.watchlist_screenings
+    description: Audit log of payment instructions screened against sanctions watchlists at specific timestamps.
+    primary_key: [instruction_id, watchlist_code, screened_at]
+    fields:
+      - name: instruction_id
+        description: Screened payment instruction identifier.
+        datatype: String
+        expression:
+          sql: instruction_id
+      - name: watchlist_code
+        description: Sanctions watchlist identifier (OFAC_SDN, EU_FSL, UN_SC, HMT_UK).
+        datatype: String
+        expression:
+          sql: watchlist_code
+      - name: screened_at
+        description: Exact timestamp when watchlist screening completed.
+        datatype: DateTime
+        dimension:
+          is_time: false
+        expression:
+          sql: screened_at
+      - name: potential_hit
+        description: True when fuzzy name or BIC matching flagged a potential sanctions hit.
+        datatype: Boolean
+        expression:
+          sql: potential_hit
+    metrics:
+      - name: watchlist_screening_events
+        display_name: Watchlist Screening Checks
+        description: Total sanctions watchlist screening checks executed.
+        datatype: Integer
+        expression:
+          sql: COUNT(WATCHLIST_SCREENINGS.instruction_id)
+        extended_metadata:
+          desired_direction: neutral
+
+  - name: AML_ALERTS
+    source: core_banking_dw.compliance.aml_alerts
+    description: Financial-crime compliance alerts generated from payment surveillance and watchlist hits.
+    primary_key: [alert_id]
+    fields:
+      - name: alert_id
+        description: Unique AML compliance case alert identifier.
+        datatype: String
+        expression:
+          sql: alert_id
+      - name: instruction_id
+        description: Payment instruction that triggered the alert.
+        datatype: String
+        expression:
+          sql: instruction_id
+      - name: subject_party_number
+        description: Party number of the customer under compliance investigation.
+        datatype: String
+        expression:
+          sql: subject_party_number
+      - name: watchlist_code
+        description: Matched sanctions or PEP watchlist code.
+        datatype: String
+        expression:
+          sql: watchlist_code
+      - name: escalated_to_sar
+        description: True when escalated to a regulatory Suspicious Activity Report filing.
+        datatype: Boolean
+        expression:
+          sql: escalated_to_sar
+    metrics:
+      - name: sar_filing_count
+        display_name: Escalated SAR Count
+        description: Number of AML alerts escalated to Suspicious Activity Reports.
+        datatype: Integer
+        expression:
+          sql: SUM(CASE WHEN AML_ALERTS.escalated_to_sar = TRUE THEN 1 ELSE 0 END)
+        extended_metadata:
+          desired_direction: lower_is_better
+
+  - name: COLLATERAL_ASSETS
+    source: core_banking_dw.lending.collateral_assets
+    description: Real estate, cash pledges, and financial securities valued for credit risk mitigation.
+    primary_key: [collateral_id]
+    fields:
+      - name: collateral_id
+        description: Unique collateral asset registry key.
+        datatype: String
+        expression:
+          sql: collateral_id
+      - name: owner_party_number
+        description: Party number of the legal collateral owner.
+        datatype: String
+        expression:
+          sql: owner_party_number
+      - name: collateral_type_code
+        description: Collateral eligibility class code.
+        datatype: String
+        expression:
+          sql: collateral_type_code
+      - name: appraised_value
+        description: Latest appraised market valuation amount.
+        datatype: Decimal
+        expression:
+          sql: appraised_value
+      - name: currency_code
+        description: ISO 4217 currency of the collateral valuation.
+        datatype: String
+        expression:
+          sql: currency_code
+    metrics:
+      - name: appraised_collateral_sum
+        display_name: Total Appraised Collateral Value
+        description: Sum of appraised market values across registered collateral assets.
+        datatype: Decimal
+        expression:
+          sql: SUM(COLLATERAL_ASSETS.appraised_value)
+        extended_metadata:
+          desired_direction: higher_is_better
+
+  - name: CREDIT_FACILITIES
+    source: core_banking_dw.lending.credit_facilities
+    description: Retail loans, residential mortgages, and commercial credit facilities.
+    primary_key: [facility_number]
+    fields:
+      - name: facility_number
+        description: Unique credit facility or mortgage contract number.
+        datatype: String
+        expression:
+          sql: facility_number
+      - name: facility_type
+        description: Facility product category (RESIDENTIAL_MORTGAGE, TERM_LOAN, REVOLVING_CREDIT).
+        datatype: String
+        expression:
+          sql: facility_type
+      - name: borrower_party_number
+        description: Party number of the primary borrower.
+        datatype: String
+        expression:
+          sql: borrower_party_number
+      - name: disbursement_iban
+        description: Customer bank account IBAN for loan drawdown and repayment.
+        datatype: String
+        expression:
+          sql: disbursement_iban
+      - name: originating_branch_code
+        description: Originating branch or commercial desk code.
+        datatype: String
+        expression:
+          sql: originating_branch_code
+      - name: currency_code
+        description: ISO 4217 facility currency code.
+        datatype: String
+        expression:
+          sql: currency_code
+      - name: committed_limit
+        description: Sanctioned total credit commitment limit.
+        datatype: Decimal
+        expression:
+          sql: committed_limit
+      - name: principal_outstanding
+        description: Drawn unpaid principal balance outstanding.
+        datatype: Decimal
+        expression:
+          sql: principal_outstanding
+      - name: interest_income_ytd
+        description: Year-to-date gross interest income earned on the facility.
+        datatype: Decimal
+        expression:
+          sql: interest_income_ytd
+      - name: contractual_rate_bps
+        description: Contractual lending interest rate in basis points.
+        datatype: Decimal
+        expression:
+          sql: contractual_rate_bps
+      - name: property_country_code
+        description: ISO country code of mortgaged residential property when applicable.
+        datatype: String
+        expression:
+          sql: property_country_code
+      - name: is_non_performing
+        description: True when facility is 90+ days past due or classified unlikely to pay.
+        datatype: Boolean
+        expression:
+          sql: is_non_performing
+    metrics:
+      - name: facility_principal_sum
+        display_name: Facility Principal Outstanding
+        description: Sum of drawn principal balances across credit facilities.
+        datatype: Decimal
+        expression:
+          sql: SUM(CREDIT_FACILITIES.principal_outstanding)
+        extended_metadata:
+          desired_direction: higher_is_better
+      - name: facility_interest_income_sum
+        display_name: Facility Interest Income YTD
+        description: Sum of year-to-date loan interest income across credit facilities.
+        datatype: Decimal
+        expression:
+          sql: SUM(CREDIT_FACILITIES.interest_income_ytd)
+        extended_metadata:
+          desired_direction: higher_is_better
+
+  - name: COLLATERAL_PLEDGES
+    source: core_banking_dw.lending.collateral_pledges
+    description: Perfected collateral pledge allocations linking credit facilities and collateral assets.
+    primary_key: [facility_number, collateral_id]
+    fields:
+      - name: facility_number
+        description: Secured credit facility number.
+        datatype: String
+        expression:
+          sql: facility_number
+      - name: collateral_id
+        description: Encumbered collateral asset identifier.
+        datatype: String
+        expression:
+          sql: collateral_id
+      - name: pledged_amount
+        description: Allocated lien amount pledged to secure the credit facility.
+        datatype: Decimal
+        expression:
+          sql: pledged_amount
+      - name: ltv_percentage
+        description: Computed loan-to-value ratio percentage for the pledge link.
+        datatype: Decimal
+        expression:
+          sql: ltv_percentage
+    metrics:
+      - name: pledged_collateral_sum
+        display_name: Total Pledged Collateral Allocation
+        description: Sum of allocated lien amounts across active collateral pledges.
+        datatype: Decimal
+        expression:
+          sql: SUM(COLLATERAL_PLEDGES.pledged_amount)
+        extended_metadata:
+          desired_direction: higher_is_better
+
+  - name: IFRS9_PROVISIONS
+    source: core_banking_dw.risk.ifrs9_provisions
+    description: Current reporting-period IFRS 9 impairment staging and Expected Credit Loss provisions.
+    primary_key: [provision_id]
+    unique_keys:
+      - [facility_number]
+    fields:
+      - name: provision_id
+        description: Unique IFRS 9 provision assessment identifier.
+        datatype: String
+        expression:
+          sql: provision_id
+      - name: facility_number
+        description: Assessed credit facility number.
+        datatype: String
+        expression:
+          sql: facility_number
+      - name: ifrs9_stage_code
+        description: IFRS 9 impairment stage (STAGE_1, STAGE_2, STAGE_3).
+        datatype: String
+        expression:
+          sql: ifrs9_stage_code
+      - name: pd_rate
+        description: Twelve-month or lifetime Probability of Default in [0, 1].
+        datatype: Decimal
+        expression:
+          sql: pd_rate
+      - name: lgd_rate
+        description: Loss Given Default fraction in [0, 1].
+        datatype: Decimal
+        expression:
+          sql: lgd_rate
+      - name: ead_amount
+        description: Exposure at Default monetary amount.
+        datatype: Decimal
+        expression:
+          sql: ead_amount
+      - name: ecl_allowance
+        description: Booked Expected Credit Loss impairment allowance.
+        datatype: Decimal
+        expression:
+          sql: ecl_allowance
+    metrics:
+      - name: provision_ecl_sum
+        display_name: Facility ECL Allowance Sum
+        description: Sum of booked IFRS 9 expected credit loss allowances.
+        datatype: Decimal
+        expression:
+          sql: SUM(IFRS9_PROVISIONS.ecl_allowance)
+        extended_metadata:
+          desired_direction: lower_is_better
+
+relationships:
+  - name: party_home_branch
+    from: BANK_PARTIES
+    to: BRANCHES
+    from_columns: [home_branch_code]
+    to_columns: [branch_code]
+    cardinality: ManyToOne
+  - name: account_primary_party
+    from: BANK_ACCOUNTS
+    to: BANK_PARTIES
+    from_columns: [primary_party_number]
+    to_columns: [party_number]
+    cardinality: ManyToOne
+  - name: account_domicile_branch
+    from: BANK_ACCOUNTS
+    to: BRANCHES
+    from_columns: [domicile_branch_code]
+    to_columns: [branch_code]
+    cardinality: ManyToOne
+  - name: account_to_joint_holders
+    from: BANK_ACCOUNTS
+    to: ACCOUNT_JOINT_HOLDERS
+    from_columns: [iban]
+    to_columns: [iban]
+    cardinality: OneToMany
+  - name: joint_holder_to_party
+    from: ACCOUNT_JOINT_HOLDERS
+    to: BANK_PARTIES
+    from_columns: [party_number]
+    to_columns: [party_number]
+    cardinality: ManyToOne
+  - name: card_funding_account
+    from: PAYMENT_CARDS
+    to: BANK_ACCOUNTS
+    from_columns: [funding_iban]
+    to_columns: [iban]
+    cardinality: ManyToOne
+  - name: card_holder_party
+    from: PAYMENT_CARDS
+    to: BANK_PARTIES
+    from_columns: [cardholder_party_number]
+    to_columns: [party_number]
+    cardinality: ManyToOne
+  - name: payment_debtor_account
+    from: PAYMENT_INSTRUCTIONS
+    to: BANK_ACCOUNTS
+    from_columns: [debtor_iban]
+    to_columns: [iban]
+    cardinality: ManyToOne
+  - name: payment_creditor_account
+    from: PAYMENT_INSTRUCTIONS
+    to: BANK_ACCOUNTS
+    from_columns: [creditor_iban]
+    to_columns: [iban]
+    cardinality: ManyToOne
+  - name: payment_to_screenings
+    from: PAYMENT_INSTRUCTIONS
+    to: WATCHLIST_SCREENINGS
+    from_columns: [instruction_id]
+    to_columns: [instruction_id]
+    cardinality: OneToMany
+  - name: alert_trigger_payment
+    from: AML_ALERTS
+    to: PAYMENT_INSTRUCTIONS
+    from_columns: [instruction_id]
+    to_columns: [instruction_id]
+    cardinality: ManyToOne
+  - name: alert_subject_party
+    from: AML_ALERTS
+    to: BANK_PARTIES
+    from_columns: [subject_party_number]
+    to_columns: [party_number]
+    cardinality: ManyToOne
+  - name: collateral_owner_party
+    from: COLLATERAL_ASSETS
+    to: BANK_PARTIES
+    from_columns: [owner_party_number]
+    to_columns: [party_number]
+    cardinality: ManyToOne
+  - name: facility_borrower_party
+    from: CREDIT_FACILITIES
+    to: BANK_PARTIES
+    from_columns: [borrower_party_number]
+    to_columns: [party_number]
+    cardinality: ManyToOne
+  - name: facility_disbursement_account
+    from: CREDIT_FACILITIES
+    to: BANK_ACCOUNTS
+    from_columns: [disbursement_iban]
+    to_columns: [iban]
+    cardinality: ManyToOne
+  - name: facility_originating_branch
+    from: CREDIT_FACILITIES
+    to: BRANCHES
+    from_columns: [originating_branch_code]
+    to_columns: [branch_code]
+    cardinality: ManyToOne
+  - name: pledge_to_facility
+    from: COLLATERAL_PLEDGES
+    to: CREDIT_FACILITIES
+    from_columns: [facility_number]
+    to_columns: [facility_number]
+    cardinality: ManyToOne
+  - name: pledge_to_collateral
+    from: COLLATERAL_PLEDGES
+    to: COLLATERAL_ASSETS
+    from_columns: [collateral_id]
+    to_columns: [collateral_id]
+    cardinality: ManyToOne
+  - name: facility_current_ifrs9_provision
+    from: IFRS9_PROVISIONS
+    to: CREDIT_FACILITIES
+    from_columns: [facility_number]
+    to_columns: [facility_number]
+    cardinality: OneToOne
+
+metrics:
+  - name: total_customer_deposits
+    display_name: Total Customer Deposits
+    description: Total positive settled customer deposit balances across CASA and term deposit accounts.
+    datatype: Decimal
+    expression:
+      sql: SUM(CASE WHEN BANK_ACCOUNTS.ledger_balance > 0 THEN BANK_ACCOUNTS.ledger_balance ELSE 0 END)
+    extended_metadata:
+      desired_direction: higher_is_better
+  - name: gross_loan_exposure
+    display_name: Gross Loan Exposure
+    description: Aggregate drawn principal outstanding across retail and commercial credit facilities.
+    datatype: Decimal
+    expression:
+      sql: SUM(CREDIT_FACILITIES.principal_outstanding)
+    extended_metadata:
+      desired_direction: higher_is_better
+  - name: npl_principal_exposure
+    display_name: Non-Performing Loan Exposure
+    description: Aggregate unpaid principal outstanding on non-performing credit facilities.
+    datatype: Decimal
+    expression:
+      sql: SUM(CASE WHEN CREDIT_FACILITIES.is_non_performing = TRUE THEN CREDIT_FACILITIES.principal_outstanding ELSE 0 END)
+    extended_metadata:
+      desired_direction: lower_is_better
+  - name: expected_credit_loss_total
+    display_name: Total IFRS 9 Expected Credit Loss
+    description: Total IFRS 9 Stage 1, Stage 2, and Stage 3 expected credit loss allowance on book.
+    datatype: Decimal
+    expression:
+      sql: SUM(IFRS9_PROVISIONS.ecl_allowance)
+    extended_metadata:
+      desired_direction: lower_is_better
+  - name: settled_payment_volume
+    display_name: Sanctions-Cleared Settled Payment Volume
+    description: Total instructed volume of payment instructions cleared through pre-settlement sanctions screening.
+    datatype: Decimal
+    expression:
+      sql: SUM(CASE WHEN PAYMENT_INSTRUCTIONS.sanctions_cleared = TRUE THEN PAYMENT_INSTRUCTIONS.instructed_amount ELSE 0 END)
+    extended_metadata:
+      desired_direction: higher_is_better
+  - name: loan_interest_income
+    display_name: Gross Loan Interest Income YTD
+    description: Year-to-date gross interest income earned across the lending portfolio.
+    datatype: Decimal
+    expression:
+      sql: AGG(CREDIT_FACILITIES.facility_interest_income_sum)
+    extended_metadata:
+      desired_direction: higher_is_better
+  - name: deposit_interest_expense
+    display_name: Total Deposit Interest Expense YTD
+    description: Year-to-date interest expense incurred across customer CASA and term deposit accounts.
+    datatype: Decimal
+    expression:
+      sql: AGG(BANK_ACCOUNTS.account_interest_expense_sum)
+    extended_metadata:
+      desired_direction: lower_is_better
+  - name: net_interest_income
+    display_name: Net Interest Income (NII)
+    description: Net interest income calculated as loan portfolio interest income minus deposit interest expense.
+    datatype: Decimal
+    expression:
+      sql: AGG(CREDIT_FACILITIES.facility_interest_income_sum) - AGG(BANK_ACCOUNTS.account_interest_expense_sum)
+    extended_metadata:
+      desired_direction: higher_is_better

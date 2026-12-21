@@ -1,0 +1,238 @@
+version: "0.3.0.dev0"
+name: retail_catalog
+description: >-
+  Merchandise catalog, brand hierarchy, price tiers, promotional offers, and shared
+  commercial value types for omnichannel retail and e-commerce.
+ontology:
+  - concept: CurrencyCode
+    type: ValueType
+    description: ISO 4217 three-letter alphabetic currency code governing monetary amounts.
+    extends: [String]
+    requires:
+      - "LENGTH(CurrencyCode) == 3"
+
+  - concept: MoneyAmount
+    type: ValueType
+    description: Exact decimal monetary amount expressed in an explicitly stated currency.
+    extends: [Decimal]
+
+  - concept: PercentageRate
+    type: ValueType
+    description: Percentage rate expressed in parts per hundred between 0 and 100 inclusive.
+    extends: [Decimal]
+    requires:
+      - "PercentageRate >= 0"
+      - "PercentageRate <= 100"
+
+  - concept: UnitQuantity
+    type: ValueType
+    description: Non-negative discrete count of sellable or stockable merchandise units.
+    extends: [Integer]
+    requires:
+      - "UnitQuantity >= 0"
+
+  - concept: SkuCode
+    type: ValueType
+    description: Internal stock-keeping unit identifier uniquely designating a sellable item variant.
+    extends: [String]
+
+  - concept: GtinCode
+    type: ValueType
+    description: GS1 Global Trade Item Number (GTIN-8, GTIN-12, GTIN-13, or GTIN-14) barcode identifier.
+    extends: [String]
+
+  - concept: CategoryCode
+    type: ValueType
+    description: Canonical merchandise taxonomy node identifier.
+    extends: [String]
+
+  - concept: BrandName
+    type: ValueType
+    description: Commercial brand or private-label marque name.
+    extends: [String]
+
+  - concept: PriceListCode
+    type: ValueType
+    description: Identifier of a regional, channel, or loyalty price book tier.
+    extends: [String]
+
+  - concept: PromoCode
+    type: ValueType
+    description: Promotional campaign or checkout coupon code.
+    extends: [String]
+
+  - concept: ProductCategory
+    type: EntityType
+    description: Merchandise assortment taxonomy node organizing products for navigation and merchandising.
+    identify_by: [category_code]
+    relationships:
+      - name: category_code
+        roles:
+          - concept: CategoryCode
+        multiplicity: OneToOne
+        verbalizes:
+          - "{ProductCategory} is identified by {CategoryCode}"
+      - name: category_name
+        roles:
+          - concept: String
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{ProductCategory} has category name {String}"
+      - name: parent_category
+        roles:
+          - concept: ProductCategory
+            name: parent_category
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{ProductCategory} rolls up to {ProductCategory:parent_category}"
+
+  - concept: Brand
+    type: EntityType
+    description: Commercial manufacturer brand or owned private-label marque under which products are sold.
+    identify_by: [brand_name]
+    relationships:
+      - name: brand_name
+        roles:
+          - concept: BrandName
+        multiplicity: OneToOne
+        verbalizes:
+          - "{Brand} is identified by {BrandName}"
+      - name: brand_tier
+        roles:
+          - concept: String
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{Brand} is positioned in tier {String}"
+
+  - concept: PriceList
+    type: EntityType
+    description: Governed price schedule specifying channel or regional list prices in an explicit currency.
+    identify_by: [price_list_code]
+    relationships:
+      - name: price_list_code
+        roles:
+          - concept: PriceListCode
+        multiplicity: OneToOne
+        verbalizes:
+          - "{PriceList} is identified by {PriceListCode}"
+      - name: currency
+        roles:
+          - concept: CurrencyCode
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{PriceList} is denominated in {CurrencyCode}"
+      - name: channel_scope
+        roles:
+          - concept: String
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{PriceList} applies to channel scope {String}"
+
+  - concept: Promotion
+    type: EntityType
+    description: Commercial discount campaign or coupon offer redeemable against eligible customer orders.
+    identify_by: [promo_code]
+    relationships:
+      - name: promo_code
+        roles:
+          - concept: PromoCode
+        multiplicity: OneToOne
+        verbalizes:
+          - "{Promotion} is identified by {PromoCode}"
+      - name: promo_name
+        roles:
+          - concept: String
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{Promotion} has campaign title {String}"
+      - name: discount_rate
+        roles:
+          - concept: PercentageRate
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{Promotion} grants percentage discount {PercentageRate}"
+      - name: currency
+        roles:
+          - concept: CurrencyCode
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{Promotion} is denominated in {CurrencyCode}"
+      - name: stackable
+        description: Unary flag holding when the promotion may be combined with other offers on the same order.
+        verbalizes:
+          - "{Promotion} is stackable with concurrent promotions"
+
+  - concept: Product
+    type: EntityType
+    description: Sellable merchandise SKU in the omnichannel catalog with brand, taxonomy, base price, and tier pricing.
+    identify_by: [sku]
+    relationships:
+      - name: sku
+        roles:
+          - concept: SkuCode
+        multiplicity: OneToOne
+        verbalizes:
+          - "{Product} is identified by {SkuCode}"
+      - name: gtin
+        roles:
+          - concept: GtinCode
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{Product} carries global trade item number {GtinCode}"
+      - name: product_title
+        roles:
+          - concept: String
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{Product} has display title {String}"
+      - name: brand
+        roles:
+          - concept: Brand
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{Product} is marketed under {Brand}"
+      - name: category
+        roles:
+          - concept: ProductCategory
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{Product} is classified in {ProductCategory}"
+      - name: base_unit_price
+        roles:
+          - concept: MoneyAmount
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{Product} has base unit price {MoneyAmount}"
+      - name: standard_unit_cost
+        roles:
+          - concept: MoneyAmount
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{Product} has standard unit cost {MoneyAmount}"
+      - name: currency
+        roles:
+          - concept: CurrencyCode
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{Product} states catalog amounts in {CurrencyCode}"
+      - name: discontinued
+        description: Unary lifecycle flag holding when the SKU is discontinued from active replenishment.
+        verbalizes:
+          - "{Product} is discontinued"
+      - name: priced_in_tier
+        description: Ternary price-book fact binding a Product and a PriceList to its tier-specific unit list price.
+        roles:
+          - concept: PriceList
+          - concept: MoneyAmount
+            name: list_unit_price
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{Product} is priced in {PriceList} at {MoneyAmount:list_unit_price}"
+
+  - concept: ClearanceProduct
+    type: EntityType
+    description: Derived subtype of Product comprising discontinued SKUs eligible for markdown liquidation.
+    extends: [Product]
+    identify_by: [sku]
+    derived_by:
+      - "EXISTS ( Product.discontinued )"

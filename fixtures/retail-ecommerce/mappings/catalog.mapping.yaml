@@ -1,0 +1,162 @@
+version: "0.3.0.dev0"
+name: retail_catalog_mapping
+description: >-
+  Maps the retail_catalog ontology (categories, brands, price lists, promotions,
+  products, discontinued flags, and ternary tier pricing) onto retail_ecommerce_sm.
+ontology_ref:
+  name: retail_catalog
+  iri: ../catalog/catalog.ontology.yaml
+semantic_model_ref:
+  name: retail_ecommerce_sm
+  iri: ../retail_ecommerce.semantic_model.yaml
+concept_mappings:
+  - concept: ProductCategory
+    object_mappings:
+      - referent_mappings:
+          - relationship: category_code
+            expression: PRODUCTS.category_code
+    link_mappings:
+      - object_mapping:
+          referent_mappings:
+            - relationship: category_code
+              expression: PRODUCTS.category_code
+        children:
+          - relationship: category_name
+            object_mapping:
+              concept: String
+              expression: PRODUCTS.category_name
+          - relationship: parent_category
+            object_mapping:
+              concept: ProductCategory
+              referent_mappings:
+                - relationship: category_code
+                  expression: PRODUCTS.parent_category_code
+
+  - concept: Brand
+    object_mappings:
+      - referent_mappings:
+          - relationship: brand_name
+            expression: PRODUCTS.brand_name
+    link_mappings:
+      - object_mapping:
+          referent_mappings:
+            - relationship: brand_name
+              expression: PRODUCTS.brand_name
+        children:
+          - relationship: brand_tier
+            object_mapping:
+              concept: String
+              expression: PRODUCTS.brand_tier
+
+  - concept: PriceList
+    object_mappings:
+      - referent_mappings:
+          - relationship: price_list_code
+            expression: PRICE_LIST_RATES.price_list_code
+    link_mappings:
+      - object_mapping:
+          referent_mappings:
+            - relationship: price_list_code
+              expression: PRICE_LIST_RATES.price_list_code
+        children:
+          - relationship: currency
+            object_mapping:
+              concept: CurrencyCode
+              expression: PRICE_LIST_RATES.currency_code
+          - relationship: channel_scope
+            object_mapping:
+              concept: String
+              expression: PRICE_LIST_RATES.channel_scope
+
+  - concept: Promotion
+    object_mappings:
+      - referent_mappings:
+          - relationship: promo_code
+            expression: PROMOTIONS.promo_code
+    link_mappings:
+      - object_mapping:
+          referent_mappings:
+            - relationship: promo_code
+              expression: "PROMOTIONS.promo_code WHERE ( PROMOTIONS.is_stackable == TRUE )"
+        relationship: stackable
+      - object_mapping:
+          referent_mappings:
+            - relationship: promo_code
+              expression: PROMOTIONS.promo_code
+        children:
+          - relationship: promo_name
+            object_mapping:
+              concept: String
+              expression: PROMOTIONS.promo_name
+          - relationship: discount_rate
+            object_mapping:
+              concept: PercentageRate
+              expression: PROMOTIONS.discount_rate
+          - relationship: currency
+            object_mapping:
+              concept: CurrencyCode
+              expression: PROMOTIONS.currency_code
+
+  - concept: Product
+    object_mappings:
+      - referent_mappings:
+          - relationship: sku
+            expression: PRODUCTS.sku
+    link_mappings:
+      - object_mapping:
+          referent_mappings:
+            - relationship: sku
+              expression: "PRODUCTS.sku WHERE ( PRODUCTS.is_discontinued == TRUE )"
+        relationship: discontinued
+      - object_mapping:
+          referent_mappings:
+            - relationship: sku
+              expression: PRODUCTS.sku
+        children:
+          - relationship: gtin
+            object_mapping:
+              concept: GtinCode
+              expression: PRODUCTS.gtin
+          - relationship: product_title
+            object_mapping:
+              concept: String
+              expression: PRODUCTS.product_title
+          - relationship: brand
+            object_mapping:
+              concept: Brand
+              referent_mappings:
+                - relationship: brand_name
+                  expression: PRODUCTS.brand_name
+          - relationship: category
+            object_mapping:
+              concept: ProductCategory
+              referent_mappings:
+                - relationship: category_code
+                  expression: PRODUCTS.category_code
+          - relationship: base_unit_price
+            object_mapping:
+              concept: MoneyAmount
+              expression: PRODUCTS.base_unit_price
+          - relationship: standard_unit_cost
+            object_mapping:
+              concept: MoneyAmount
+              expression: PRODUCTS.standard_unit_cost
+          - relationship: currency
+            object_mapping:
+              concept: CurrencyCode
+              expression: PRODUCTS.currency_code
+      - object_mapping:
+          referent_mappings:
+            - relationship: sku
+              expression: PRICE_LIST_RATES.sku
+        children:
+          - object_mapping:
+              concept: PriceList
+              referent_mappings:
+                - relationship: price_list_code
+                  expression: PRICE_LIST_RATES.price_list_code
+            children:
+              - relationship: priced_in_tier
+                object_mapping:
+                  concept: MoneyAmount
+                  expression: PRICE_LIST_RATES.list_unit_price

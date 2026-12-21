@@ -1,0 +1,49 @@
+description: >-
+  Shared corporate finance, ledger, and management controlling business vocabularies
+  governing transaction classifications, chart-of-accounts categories, financial
+  statement schedules, and budget planning scenarios.
+vocabularies:
+  - id: financial_transaction_type
+    exhaustive: false
+    targets:
+      - {concept: JournalEntry, relationship: transaction_type}
+      - {concept: TransactionTypeCode}
+    values:
+      - {value: AP_INVOICE, definition: Vendor accounts-payable invoice posting debiting expense or inventory and crediting AP control.}
+      - {value: AR_RECEIPT, definition: Customer accounts-receivable cash receipt clearing open receivable items.}
+      - {value: ACCRUAL_POSTING, definition: Period-end accrual or deferral posting scheduled for automatic next-period reversal.}
+      - {value: IC_ELIMINATION, definition: Intercompany elimination entry removing reciprocal group revenue, expense, or receivables.}
+      - {value: FX_REVALUATION, definition: Period-end IAS 21 foreign-currency monetary balance revaluation entry.}
+      - {value: DEPRECIATION_RUN, definition: Periodic fixed-asset depreciation and intangible amortization posting.}
+
+  - id: gl_account_category
+    exhaustive: true
+    targets:
+      - {concept: GlAccount, relationship: account_category}
+      - {concept: AccountCategoryCode}
+    values:
+      - {value: ASSET, definition: Economic resource controlled by the entity (cash, receivables, inventory, PP&E).}
+      - {value: LIABILITY, definition: Present obligation arising from past events (payables, accrued liabilities, debt).}
+      - {value: EQUITY, definition: Residual interest in the assets of the entity after deducting all liabilities.}
+      - {value: REVENUE, definition: Gross inflow of economic benefits from ordinary operating activities.}
+      - {value: EXPENSE, definition: Outflow or depletion of assets incurred to generate revenue (COGS, SG&A, depreciation).}
+
+  - id: financial_statement_type
+    exhaustive: true
+    targets:
+      - {concept: FinancialStatementLine, relationship: statement_type}
+      - {concept: StatementTypeCode}
+    values:
+      - {value: INCOME_STATEMENT, definition: Statement of Profit or Loss (P&L) presenting revenues, expenses, and operating margins.}
+      - {value: BALANCE_SHEET, definition: Statement of Financial Position presenting assets, liabilities, and equity at period end.}
+      - {value: CASH_FLOW, definition: Statement of Cash Flows classifying operating, investing, and financing cash movements.}
+
+  - id: budget_planning_scenario
+    exhaustive: false
+    targets:
+      - {concept: CostCenterBudget, relationship: budget_scenario}
+      - {concept: BudgetScenarioCode}
+    values:
+      - {value: ANNUAL_OPERATING_PLAN, definition: Board-approved annual baseline budget locked prior to fiscal year start.}
+      - {value: ROLLING_FORECAST, definition: Quarterly re-forecasted spending envelope incorporating year-to-date actuals.}
+      - {value: ZERO_BASED_BASELINE, definition: Bottom-up zero-based cost justification scenario excluding historical carryovers.}

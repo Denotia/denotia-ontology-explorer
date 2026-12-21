@@ -1,0 +1,107 @@
+version: "0.3.0.dev0"
+name: banking_payments_mapping
+description: >-
+  Maps payment instructions, pre-settlement sanctions flags, ternary watchlist
+  screening audit tuples, and AML surveillance alerts from
+  retail_commercial_banking_sm onto the banking_payments ontology.
+ontology_ref:
+  name: banking_payments
+  iri: ../payments/payments.ontology.yaml
+semantic_model_ref:
+  name: retail_commercial_banking_sm
+  iri: ../banking.semantic_model.yaml
+concept_mappings:
+  - concept: PaymentInstruction
+    object_mappings:
+      - referent_mappings:
+          - relationship: instruction_id
+            expression: PAYMENT_INSTRUCTIONS.instruction_id
+    link_mappings:
+      - object_mapping:
+          referent_mappings:
+            - relationship: instruction_id
+              expression: PAYMENT_INSTRUCTIONS.instruction_id WHERE ( PAYMENT_INSTRUCTIONS.sanctions_cleared == TRUE )
+        relationship: sanctions_cleared
+      - object_mapping:
+          referent_mappings:
+            - relationship: instruction_id
+              expression: PAYMENT_INSTRUCTIONS.instruction_id
+        children:
+          - relationship: debtor_account
+            object_mapping:
+              concept: BankAccount
+              referent_mappings:
+                - relationship: iban
+                  expression: PAYMENT_INSTRUCTIONS.debtor_iban
+          - relationship: creditor_account
+            object_mapping:
+              concept: BankAccount
+              referent_mappings:
+                - relationship: iban
+                  expression: PAYMENT_INSTRUCTIONS.creditor_iban
+          - relationship: instructed_amount
+            object_mapping:
+              concept: MonetaryBalance
+              expression: PAYMENT_INSTRUCTIONS.instructed_amount
+          - relationship: currency
+            object_mapping:
+              concept: CurrencyCode
+              expression: PAYMENT_INSTRUCTIONS.currency_code
+          - relationship: payment_rail
+            object_mapping:
+              concept: PaymentRailCode
+              expression: PAYMENT_INSTRUCTIONS.payment_rail_code
+          - relationship: settled_at
+            object_mapping:
+              concept: SettlementTime
+              expression: PAYMENT_INSTRUCTIONS.settled_at
+          - relationship: correspondent_bic
+            object_mapping:
+              concept: BicCode
+              expression: PAYMENT_INSTRUCTIONS.correspondent_bic
+      - object_mapping:
+          referent_mappings:
+            - relationship: instruction_id
+              expression: WATCHLIST_SCREENINGS.instruction_id
+        children:
+          - object_mapping:
+              concept: WatchlistCode
+              expression: WATCHLIST_SCREENINGS.watchlist_code
+            children:
+              - relationship: screened_against_watchlist_at
+                object_mapping:
+                  concept: SettlementTime
+                  expression: WATCHLIST_SCREENINGS.screened_at
+
+  - concept: AmlAlert
+    object_mappings:
+      - referent_mappings:
+          - relationship: alert_id
+            expression: AML_ALERTS.alert_id
+    link_mappings:
+      - object_mapping:
+          referent_mappings:
+            - relationship: alert_id
+              expression: AML_ALERTS.alert_id WHERE ( AML_ALERTS.escalated_to_sar == TRUE )
+        relationship: escalated_to_sar
+      - object_mapping:
+          referent_mappings:
+            - relationship: alert_id
+              expression: AML_ALERTS.alert_id
+        children:
+          - relationship: triggering_instruction
+            object_mapping:
+              concept: PaymentInstruction
+              referent_mappings:
+                - relationship: instruction_id
+                  expression: AML_ALERTS.instruction_id
+          - relationship: subject_party
+            object_mapping:
+              concept: BankingParty
+              referent_mappings:
+                - relationship: party_number
+                  expression: AML_ALERTS.subject_party_number
+          - relationship: matched_watchlist
+            object_mapping:
+              concept: WatchlistCode
+              expression: AML_ALERTS.watchlist_code

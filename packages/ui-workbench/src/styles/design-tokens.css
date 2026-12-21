@@ -1,0 +1,203 @@
+/**
+ * Denotia Ontology Explorer — Normative Design Tokens (`spec/08-ui-design-system-and-graph-workbench.md`)
+ *
+ * Inspired by:
+ *   1. Microsoft Ontology Playground (high-contrast spatial dot-grid canvas, domain color pills, floating HUDs)
+ *   2. Data Contract Editor (crisp slate/indigo surfaces, tabular monospace badges, #d946ef selected edge highlight)
+ *
+ * Contrast Guarantee: All foreground/background pairs satisfy WCAG 2.2 AA (>= 4.5:1 text, >= 3:1 UI & graph strokes).
+ */
+
+:root,
+[data-theme="hybrid"],
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Typography */
+  --ose-font-sans: "Inter", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --ose-font-mono: "JetBrains Mono", "Cascadia Code", "Fira Code", ui-monospace, SFMono-Regular, Consolas, monospace;
+
+  --ose-text-xs: 0.75rem;     /* 12px */
+  --ose-text-sm: 0.8125rem;   /* 13px */
+  --ose-text-base: 0.875rem;  /* 14px */
+  --ose-text-md: 0.9375rem;   /* 15px */
+  --ose-text-lg: 1.0625rem;   /* 17px */
+
+  /* Shell Geometry */
+  --ose-topbar-height: 48px;
+  --ose-rail-collapsed: 56px;
+  --ose-rail-expanded: 228px;
+  --ose-inspector-default: 420px;
+  --ose-inspector-min: 320px;
+  --ose-inspector-max: 680px;
+  --ose-splitter-size: 6px;
+
+  /* Radii & Elevation */
+  --ose-radius-xs: 4px;
+  --ose-radius-sm: 6px;
+  --ose-radius-md: 10px;
+  --ose-radius-lg: 14px;
+  --ose-radius-pill: 9999px;
+
+  --ose-shadow-sm: 0 1px 2px rgb(15 23 42 / 0.08);
+  --ose-shadow-hud: 0 8px 24px rgb(15 23 42 / 0.16), 0 1px 3px rgb(15 23 42 / 0.1);
+  --ose-shadow-modal: 0 20px 48px rgb(15 23 42 / 0.28);
+
+  /* Z-Index Scale */
+  --ose-z-canvas: 1;
+  --ose-z-node-halo: 15;
+  --ose-z-hud: 20;
+  --ose-z-tray: 25;
+  --ose-z-drawer: 40;
+  --ose-z-topbar: 50;
+  --ose-z-drop-overlay: 90;
+  --ose-z-modal: 100;
+
+  /* Workbench Chrome Surfaces (Light Crisp Slate) */
+  --ose-bg-app: #f1f5f9;
+  --ose-bg-surface: #ffffff;
+  --ose-bg-surface-subtle: #f8fafc;
+  --ose-bg-surface-hover: #f1f5f9;
+  --ose-bg-surface-active: #e0f2fe;
+  --ose-bg-code: #0f172a;
+  --ose-fg-code: #f8fafc;
+
+  --ose-text-primary: #0f172a;
+  --ose-text-secondary: #334155;
+  --ose-text-muted: #475569;
+
+  --ose-border-subtle: #e2e8f0;
+  --ose-border-default: #cbd5e1;
+  --ose-border-strong: #64748b;
+
+  /* Primary Brand & Focus */
+  --ose-accent: #0369a1;
+  --ose-accent-hover: #075985;
+  --ose-accent-soft: #e0f2fe;
+  --ose-accent-border: #38bdf8;
+  --ose-focus-ring: #0284c7;
+
+  /* Edge Highlight Accent (`datacontract-editor` fuchsia spotlight) */
+  --ose-edge-selected: #c026d3;
+  --ose-edge-hover: rgb(192 38 211 / 0.65);
+  --ose-path-highlight: #f59e0b;
+
+  /* Four Architectural Layer Tokens (`ADR-004`) */
+  --ose-layer-ontological-fg: #0c4a6e;
+  --ose-layer-ontological-bg: #e0f2fe;
+  --ose-layer-ontological-border: #0284c7;
+
+  --ose-layer-logical-fg: #064e3b;
+  --ose-layer-logical-bg: #d1fae5;
+  --ose-layer-logical-border: #059669;
+
+  --ose-layer-physical-fg: #78350f;
+  --ose-layer-physical-bg: #fef3c7;
+  --ose-layer-physical-border: #d97706;
+
+  --ose-layer-companion-fg: #4c1d95;
+  --ose-layer-companion-bg: #ede9fe;
+  --ose-layer-companion-border: #7c3aed;
+
+  /* Diagnostic Severity Tokens */
+  --ose-sev-error-fg: #991b1b;
+  --ose-sev-error-bg: #fee2e2;
+  --ose-sev-error-border: #dc2626;
+
+  --ose-sev-warn-fg: #854d0e;
+  --ose-sev-warn-bg: #fef9c3;
+  --ose-sev-warn-border: #ca8a04;
+
+  --ose-sev-info-fg: #075985;
+  --ose-sev-info-bg: #e0f2fe;
+  --ose-sev-info-border: #0284c7;
+
+  /* Spatial Graph Canvas Surface (Default Hybrid: Dark High-Contrast Stage like Ontology Playground) */
+  --ose-canvas-bg: #111827;
+  --ose-canvas-dot: rgb(148 163 184 / 0.2);
+  --ose-hud-bg: rgb(15 23 42 / 0.86);
+  --ose-hud-fg: #f8fafc;
+  --ose-hud-muted: #cbd5e1;
+  --ose-hud-border: rgb(148 163 184 / 0.28);
+  --ose-hud-pill-hover: rgb(51 65 85 / 0.85);
+  --ose-hud-pill-active: #0369a1;
+
+  /* 8 Deterministic Domain Accent Colors (for Entity Cards & Legend Swatches) */
+  --ose-domain-0: #38bdf8; /* Sky */
+  --ose-domain-1: #34d399; /* Emerald */
+  --ose-domain-2: #fbbf24; /* Amber */
+  --ose-domain-3: #a78bfa; /* Violet */
+  --ose-domain-4: #fb7185; /* Rose */
+  --ose-domain-5: #2dd4bf; /* Teal */
+  --ose-domain-6: #60a5fa; /* Blue */
+  --ose-domain-7: #f472b6; /* Pink */
+}
+
+/* Full Light Canvas Option (`[data-canvas-theme="light"]`) */
+[data-canvas-theme="light"] {
+  --ose-canvas-bg: #f8fafc;
+  --ose-canvas-dot: rgb(100 116 139 / 0.24);
+  --ose-hud-bg: rgb(255 255 255 / 0.92);
+  --ose-hud-fg: #0f172a;
+  --ose-hud-muted: #475569;
+  --ose-hud-border: #cbd5e1;
+  --ose-hud-pill-hover: #f1f5f9;
+  --ose-hud-pill-active: #0369a1;
+}
+
+/* Full Dark Workbench Theme (`[data-theme="dark"]`) */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --ose-bg-app: #0b1120;
+  --ose-bg-surface: #111827;
+  --ose-bg-surface-subtle: #1e293b;
+  --ose-bg-surface-hover: #1f2937;
+  --ose-bg-surface-active: #0c4a6e;
+  --ose-bg-code: #020617;
+  --ose-fg-code: #f1f5f9;
+
+  --ose-text-primary: #f8fafc;
+  --ose-text-secondary: #cbd5e1;
+  --ose-text-muted: #94a3b8;
+
+  --ose-border-subtle: #1e293b;
+  --ose-border-default: #334155;
+  --ose-border-strong: #64748b;
+
+  --ose-accent: #38bdf8;
+  --ose-accent-hover: #7dd3fc;
+  --ose-accent-soft: rgb(2 132 199 / 0.22);
+  --ose-accent-border: #0284c7;
+  --ose-focus-ring: #38bdf8;
+
+  --ose-edge-selected: #e879f9;
+  --ose-edge-hover: rgb(232 121 249 / 0.7);
+
+  --ose-layer-ontological-fg: #bae6fd;
+  --ose-layer-ontological-bg: rgb(2 132 199 / 0.22);
+  --ose-layer-ontological-border: #38bdf8;
+
+  --ose-layer-logical-fg: #a7f3d0;
+  --ose-layer-logical-bg: rgb(5 150 105 / 0.22);
+  --ose-layer-logical-border: #34d399;
+
+  --ose-layer-physical-fg: #fde68a;
+  --ose-layer-physical-bg: rgb(217 119 6 / 0.22);
+  --ose-layer-physical-border: #fbbf24;
+
+  --ose-layer-companion-fg: #ddd6fe;
+  --ose-layer-companion-bg: rgb(124 58 237 / 0.24);
+  --ose-layer-companion-border: #a78bfa;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

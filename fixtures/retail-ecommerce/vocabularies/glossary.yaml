@@ -1,0 +1,76 @@
+version: "0.1.0"
+terms:
+  - term: Merchandise Product
+    concept: Product
+    definition: Sellable omnichannel catalog item identified by an internal SKU and optional GS1 GTIN.
+    synonyms: [Catalog Item, Sellable SKU, Merchandise Item]
+    status: curated
+
+  - term: Stock Keeping Unit
+    concept: Product
+    relationship: sku
+    definition: Unique internal alphanumeric identifier designating a distinct sellable variant (size, color, pack).
+    synonyms: [SKU, Item Number]
+    status: curated
+
+  - term: Clearance Assortment
+    concept: ClearanceProduct
+    definition: Discontinued catalog products eligible for markdown liquidation pricing without replenishment.
+    synonyms: [Markdown SKU, Closeout Item]
+    status: curated
+
+  - term: Storefront Session
+    concept: WebSession
+    definition: Bounded web or mobile app visit attributed to a traffic acquisition channel and campaign.
+    synonyms: [Digital Visit, Clickstream Session, Browsing Session]
+    status: curated
+
+  - term: Abandoned Cart
+    concept: ShoppingCart
+    relationship: abandoned
+    definition: Shopping basket containing one or more products that expired without converting into a customer order.
+    synonyms: [Unconverted Basket, Dropped Checkout Cart]
+    status: curated
+
+  - term: VIP Loyalty Customer
+    concept: VipCustomer
+    definition: Customer holding an active loyalty program tier qualifying for member pricing and benefits.
+    synonyms: [Loyalty Member, Tiered Shopper]
+    status: curated
+
+  - term: Warehouse Stock Position
+    concept: StockPosition
+    definition: Real-time inventory balance of a specific SKU at a specific fulfillment center.
+    synonyms: [Inventory Balance, Bin Stock Ledger]
+    status: curated
+
+  - term: Customer Sales Order
+    concept: CustomerOrder
+    definition: Confirmed commercial purchase contract placed by a customer and routed to a fulfillment warehouse.
+    synonyms: [E-Commerce Order, Sales Order, Checkout Order]
+    status: curated
+
+  - term: Unit Cost of Goods Sold
+    concept: OrderLine
+    relationship: unit_cogs
+    definition: Landed inventory cost recognized per unit sold on a customer order line at fulfillment.
+    synonyms: [Unit COGS, Landed Unit Cost]
+    status: curated
+
+  - term: Payment Gateway Capture
+    concept: PaymentTransaction
+    definition: Authorized and settled customer payment processed via a tokenized tender instrument.
+    synonyms: [Order Settlement, Tender Capture]
+    status: curated
+
+  - term: Customer Refund Settlement
+    concept: RefundSettlement
+    definition: Credit memo financial reversal returning funds against an original payment and order.
+    synonyms: [Return Credit, Charge Reversal, Refund]
+    status: curated
+
+  - term: Merchant Payout Batch
+    concept: PayoutReconciliation
+    definition: Acquirer bank deposit aggregating captured payment settlements net of processor fees.
+    synonyms: [Settlement Payout, Acquirer Remittance]
+    status: curated

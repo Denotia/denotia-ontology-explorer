@@ -1,0 +1,10 @@
+version: "0.3.0.dev0"
+name: ambiguous_role_ontology
+ontology:
+  - concept: Store
+    type: EntityType
+    relationships:
+      - name: transfers_to
+        roles:
+          - concept: Store
+        verbalizes: ["{Store} transfers stock to {Store}"]

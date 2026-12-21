@@ -1,0 +1,44 @@
+version: "0.3.0.dev0"
+name: arity_mismatch_demo
+ontology:
+  - concept: ItemCode
+    type: ValueType
+    extends: [String]
+  - concept: Store
+    type: EntityType
+    identify_by: [code]
+    relationships:
+      - name: code
+        roles: [{concept: ItemCode}]
+        multiplicity: OneToOne
+        verbalizes: ["{Store} has code {ItemCode}"]
+  - concept: Item
+    type: EntityType
+    identify_by: [code]
+    relationships:
+      - name: code
+        roles: [{concept: ItemCode}]
+        multiplicity: OneToOne
+        verbalizes: ["{Item} has code {ItemCode}"]
+      - name: active_in
+        roles: [{concept: Store}]
+        verbalizes: ["{Item} is active in {Store}"]
+ontology_mappings:
+  - name: bad_arity_map
+    semantic_model:
+      version: "0.3.0.dev0"
+      name: inv_model
+      datasets:
+        - name: INV
+          source: DB.PUBLIC.INV
+          fields:
+            - name: sku
+              expression: {sql: sku}
+    concept_mappings:
+      - concept: Item
+        link_mappings:
+          - object_mapping:
+              referent_mappings:
+                - relationship: code
+                  expression: INV.sku
+            relationship: active_in

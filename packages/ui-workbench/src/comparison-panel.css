@@ -1,0 +1,44 @@
+.ose-comparison {
+  min-width: 0;
+  padding: .5rem .65rem;
+  color: var(--ose-text-primary);
+  background: var(--ose-bg-surface);
+  overflow-wrap: anywhere;
+}
+.ose-comparison :is(button,input,select,summary):focus-visible,
+.ose-compare-scroll:focus-visible { outline: 3px solid var(--ose-accent); outline-offset: 2px; }
+.ose-compare-controls, .ose-compare-pins, .ose-compare-import {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .6rem;
+}
+.ose-compare-controls > [role="group"] { display: flex; flex-wrap: wrap; gap: .25rem; }
+.ose-compare-controls > [role="group"] + [role="group"] { margin-left: auto; }
+.ose-comparison > section > .ose-compare-controls { margin-top: .4rem; font-size: .875rem; }
+.ose-compare-controls details { margin-left: auto; }
+.ose-compare-import { min-width: 0; }
+.ose-compare-import label { display: grid; }
+.ose-comparison :is(input, select) { max-width: 100%; }
+.ose-compare-pins { list-style: none; padding: 0; }
+.ose-compare-scroll { overflow: auto; max-height: 70vh; margin-block: .7rem; }
+.ose-comparison table { width: 100%; border-collapse: collapse; }
+.ose-comparison caption { text-align: left; font-weight: bold; }
+.ose-comparison :is(th,td) { text-align: left; vertical-align: top; border: 1px solid var(--ose-border-default); padding: .5rem; }
+.ose-comparison th { background: var(--ose-bg-surface-subtle); }
+.ose-comparison td { min-width: 9rem; }
+.ose-comparison tr[data-highlighted="true"] > * { box-shadow: inset 0 2px var(--ose-accent); background: var(--ose-bg-surface-active); }
+.ose-comparison summary { cursor: pointer; }
+.ose-comparison pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.ose-compare-entry + .ose-compare-entry { border-top: 1px solid var(--ose-border-default); margin-top: .5rem; padding-top: .5rem; }
+.ose-compare-note { display: block; font-weight: bold; color: var(--ose-accent); }
+.ose-lanes { min-width: 55rem; position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.ose-lanes > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.ose-lanes svg > path { fill: none; stroke: var(--ose-border-strong); stroke-width: 1; }
+.ose-lanes svg > path[data-highlighted="true"] { stroke: var(--ose-accent); stroke-width: 3; }
+.ose-lane { box-shadow: inset 1px 0 var(--ose-border-default); }
+.ose-lane h4 { position: sticky; top: 0; z-index: 1; padding-inline: .5rem; margin: 0; display: grid; place-items: center;
+  text-align: center; line-height: 1.15; background: var(--ose-bg-surface-subtle); border-inline-start: 1px solid var(--ose-border-default); }
+.ose-lane p { padding-inline: .5rem; text-align: center; }
+.ose-lane-slot { display: flex; align-items: center; justify-content: center; }
+.ose-lane-slot button { position: relative; width: 76%; max-height: 50px; min-height: 28px; line-height: 1.25;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: var(--ose-bg-surface); color: var(--ose-text-primary); }
+.ose-lane-slot button[data-highlighted="true"] { font-weight: bold; border: 2px solid var(--ose-accent); }
+.ose-lane-slot button[aria-pressed="true"], .ose-compare-controls button[aria-pressed="true"] { color: #fff; background: #16486a; }

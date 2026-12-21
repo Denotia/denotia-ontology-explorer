@@ -1,0 +1,58 @@
+registry_id: retail.rules.controls
+version: "0.1.0"
+status: descriptive_non_executable
+description: >-
+  Enterprise financial, inventory, and merchandising business rules governing
+  order-to-cash settlement integrity, promotional stacking, and currency discipline.
+rules:
+  - id: retail.rule.refund_cannot_exceed_captured_payment
+    kind: consistency
+    severity: error
+    statement: >-
+      Cumulative RefundSettlement.refund_amount linked to a PaymentTransaction must never
+      exceed PaymentTransaction.captured_amount, and requires PaymentTransaction.captured to hold.
+    applies_to:
+      - { concept: RefundSettlement, relationship: refund_amount }
+      - { concept: PaymentTransaction, relationship: captured_amount }
+    related_derivations:
+      - retail.drv.net_merchandise_revenue
+    on_violation: Block automated refund disbursement and route the credit memo to treasury exception review.
+
+  - id: retail.rule.no_currency_inference_from_country
+    kind: non_derivation
+    severity: error
+    statement: >-
+      Never infer CustomerOrder.currency or PriceList.currency from Customer.country or
+      Warehouse.region; cross-border shoppers frequently transact in multi-currency storefronts.
+    applies_to:
+      - { concept: CustomerOrder, relationship: currency }
+      - { concept: PriceList, relationship: currency }
+      - { concept: Product, relationship: currency }
+    on_violation: Reject records missing an explicit ISO 4217 CurrencyCode rather than defaulting a currency.
+
+  - id: retail.rule.non_stackable_promotion_exclusivity
+    kind: consistency
+    severity: warning
+    statement: >-
+      When a CustomerOrder applies a Promotion lacking the Promotion.stackable flag, additional
+      coupon promotions must not be compounded onto OrderLine.line_discount on the same order.
+    applies_to:
+      - { concept: Promotion, relationship: stackable }
+      - { concept: CustomerOrder, relationship: applied_promotion }
+      - { concept: OrderLine, relationship: line_discount }
+    on_violation: Retain only the highest-value eligible promotion and log a promo-override audit event.
+
+  - id: retail.rule.negative_unit_margin_plausibility
+    kind: plausibility
+    severity: review
+    statement: >-
+      For non-clearance catalog items (outside ClearanceProduct), realized net unit price
+      after OrderLine.line_discount should exceed OrderLine.unit_cogs.
+    applies_to:
+      - { concept: OrderLine, relationship: unit_selling_price }
+      - { concept: OrderLine, relationship: line_discount }
+      - { concept: OrderLine, relationship: unit_cogs }
+      - { concept: ClearanceProduct }
+    related_derivations:
+      - retail.drv.contribution_margin_after_cogs_and_fees
+    on_violation: Flag below-cost order lines on active SKUs for merchandising pricing review.

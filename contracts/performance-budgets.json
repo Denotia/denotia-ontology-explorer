@@ -1,0 +1,19 @@
+{
+  "fixture": {
+    "nodes": 10000,
+    "edges": 50000,
+    "documents": 50
+  },
+  "budgets": {
+    "initialUsableMs": 5000,
+    "workerCanonicalizeMs": 3500,
+    "workerIndexBuildMs": 8000,
+    "searchP95Ms": 150,
+    "focusedGraphInteractionP95Ms": 100,
+    "elkWorkerLayout500NodesP95Ms": 450,
+    "maxVisibleGraphNodes": 500,
+    "mainThreadLongTaskMaxMs": 200,
+    "maxZipUncompressedBytes": 104857600,
+    "maxWorkspaceFiles": 2000
+  }
+}

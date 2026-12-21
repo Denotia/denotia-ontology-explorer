@@ -1,0 +1,15 @@
+Denotia Ontology Explorer
+Copyright 2026 Denotia
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product includes or references specifications, schemas, and example
+artifacts developed at The Apache Software Foundation (https://www.apache.org/)
+as part of the Apache Ossie project:
+  - Vendored schemas in `packages/core/src/schemas/ossie/`
+  - Reference fixtures in `fixtures/ossie-flights/`, `fixtures/ossie-foaf/`,
+    and `fixtures/ossie-sap-bp/` (carrying original ASF Apache-2.0 headers)
+
+"Apache" and "Apache Ossie" are trademarks of The Apache Software Foundation.
+Denotia Ontology Explorer is an independent open-source project built for
+Apache Ossie and is not endorsed by or affiliated with The Apache Software Foundation.

@@ -1,0 +1,234 @@
+version: "0.3.0.dev0"
+name: retail_web_tracking
+description: >-
+  Digital storefront customers, loyalty segmentation, web and mobile sessions,
+  clickstream telemetry events, and shopping cart conversion state.
+ontology:
+  - concept: CustomerId
+    type: ValueType
+    description: Unique storefront and CRM customer account identifier.
+    extends: [String]
+
+  - concept: SessionId
+    type: ValueType
+    description: Unique web or mobile app visit session identifier.
+    extends: [String]
+
+  - concept: TrackingEventId
+    type: ValueType
+    description: Unique clickstream telemetry event identifier.
+    extends: [String]
+
+  - concept: CartId
+    type: ValueType
+    description: Unique active or historical shopping cart identifier.
+    extends: [String]
+
+  - concept: TrafficChannel
+    type: ValueType
+    description: Marketing acquisition channel classification for a digital session.
+    extends: [String]
+
+  - concept: UtmCampaign
+    type: ValueType
+    description: Campaign attribution code captured on session entry.
+    extends: [String]
+
+  - concept: EventTimestamp
+    type: ValueType
+    description: UTC timestamp recording when a storefront session, telemetry event, or settlement occurred.
+    extends: [DateTime]
+
+  - concept: EventTypeCode
+    type: ValueType
+    description: Clickstream interaction action code such as page_view, product_view, add_to_cart, or checkout_start.
+    extends: [String]
+
+  - concept: PageUrl
+    type: ValueType
+    description: Canonical storefront URL or app screen path where an interaction occurred.
+    extends: [String]
+
+  - concept: EmailAddress
+    type: ValueType
+    description: Primary customer contact email address.
+    extends: [String]
+
+  - concept: CustomerSegment
+    type: ValueType
+    description: Commercial lifecycle or RFM customer segment classification.
+    extends: [String]
+
+  - concept: CountryIsoCode
+    type: ValueType
+    description: ISO 3166-1 alpha-2 country code for customer billing or storefront locale.
+    extends: [String]
+    requires:
+      - "LENGTH(CountryIsoCode) == 2"
+
+  - concept: LoyaltyTierCode
+    type: ValueType
+    description: Enrolled VIP loyalty program tier code when the customer holds active membership.
+    extends: [String]
+
+  - concept: Customer
+    type: EntityType
+    description: Registered or identified omnichannel shopper placing orders or browsing digital touchpoints.
+    identify_by: [customer_id]
+    relationships:
+      - name: customer_id
+        roles:
+          - concept: CustomerId
+        multiplicity: OneToOne
+        verbalizes:
+          - "{Customer} is identified by {CustomerId}"
+      - name: email
+        roles:
+          - concept: EmailAddress
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{Customer} has email address {EmailAddress}"
+      - name: segment
+        roles:
+          - concept: CustomerSegment
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{Customer} is classified in segment {CustomerSegment}"
+      - name: country
+        roles:
+          - concept: CountryIsoCode
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{Customer} is domiciled in country {CountryIsoCode}"
+      - name: loyalty_tier
+        roles:
+          - concept: LoyaltyTierCode
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{Customer} holds loyalty tier {LoyaltyTierCode}"
+
+  - concept: VipCustomer
+    type: EntityType
+    description: Derived subtype of Customer comprising shoppers enrolled in an active loyalty tier.
+    extends: [Customer]
+    identify_by: [customer_id]
+    derived_by:
+      - "EXISTS ( Customer.loyalty_tier )"
+
+  - concept: WebSession
+    type: EntityType
+    description: Contiguous storefront browsing visit attributed to an acquisition channel and optional Customer.
+    identify_by: [session_id]
+    relationships:
+      - name: session_id
+        roles:
+          - concept: SessionId
+        multiplicity: OneToOne
+        verbalizes:
+          - "{WebSession} is identified by {SessionId}"
+      - name: customer
+        roles:
+          - concept: Customer
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{WebSession} is associated with {Customer}"
+      - name: traffic_channel
+        roles:
+          - concept: TrafficChannel
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{WebSession} arrived via {TrafficChannel}"
+      - name: utm_campaign
+        roles:
+          - concept: UtmCampaign
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{WebSession} is attributed to campaign {UtmCampaign}"
+      - name: started_at
+        roles:
+          - concept: EventTimestamp
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{WebSession} started at {EventTimestamp}"
+      - name: bounced
+        description: Unary flag holding when a session terminated after a single landing interaction without engagement.
+        verbalizes:
+          - "{WebSession} bounced without engagement"
+      - name: interacts_with_product_at
+        description: Ternary clickstream fact recording that a WebSession engaged with a Product at an EventTimestamp.
+        roles:
+          - concept: Product
+          - concept: EventTimestamp
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{WebSession} interacts with {Product} at {EventTimestamp}"
+
+  - concept: TrackingEvent
+    type: EntityType
+    description: Atomic clickstream telemetry event emitted during a WebSession on a storefront URL.
+    identify_by: [event_id]
+    relationships:
+      - name: event_id
+        roles:
+          - concept: TrackingEventId
+        multiplicity: OneToOne
+        verbalizes:
+          - "{TrackingEvent} is identified by {TrackingEventId}"
+      - name: session
+        roles:
+          - concept: WebSession
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{TrackingEvent} belongs to {WebSession}"
+      - name: product
+        roles:
+          - concept: Product
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{TrackingEvent} views or acts on {Product}"
+      - name: event_type
+        roles:
+          - concept: EventTypeCode
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{TrackingEvent} has interaction type {EventTypeCode}"
+      - name: page_url
+        roles:
+          - concept: PageUrl
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{TrackingEvent} was captured on {PageUrl}"
+      - name: occurred_at
+        roles:
+          - concept: EventTimestamp
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{TrackingEvent} occurred at {EventTimestamp}"
+
+  - concept: ShoppingCart
+    type: EntityType
+    description: Digital basket accumulating selected merchandise products within a WebSession prior to order placement.
+    identify_by: [cart_id]
+    relationships:
+      - name: cart_id
+        roles:
+          - concept: CartId
+        multiplicity: OneToOne
+        verbalizes:
+          - "{ShoppingCart} is identified by {CartId}"
+      - name: session
+        roles:
+          - concept: WebSession
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{ShoppingCart} belongs to {WebSession}"
+      - name: contains_product
+        description: Many-to-many basket membership linking a ShoppingCart to each Product added by the shopper.
+        roles:
+          - concept: Product
+        verbalizes:
+          - "{ShoppingCart} contains {Product}"
+      - name: abandoned
+        description: Unary flag holding when a cart with items did not convert to a CustomerOrder before session expiry.
+        verbalizes:
+          - "{ShoppingCart} was abandoned"

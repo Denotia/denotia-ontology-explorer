@@ -1,0 +1,42 @@
+profile_id: pl
+country_code: PL
+description: >-
+  Polish business terminology and statutory registration schemes supplementing
+  enterprise meaning without replacing base definitions.
+annotations:
+  - concept: property.account.legal_entity_registration
+    relationship: identifier_scheme
+    local_definition: >-
+      NIP, KRS, and REGON denote distinct Polish registration identifier schemes
+      and must not be collapsed under a generic company registration label.
+    labels:
+      en: Polish registration identifier scheme
+      pl: Rodzaj identyfikatora rejestracyjnego w Polsce
+  - concept: property.lease.lease
+    local_definition: >-
+      In this example, umowa najmu denotes an agreement to use an asset for rent.
+    labels:
+      en: Polish lease
+      pl: Umowa najmu
+    local_terms:
+      pl: [umowa najmu]
+  - concept: property.lease.lease
+    relationship: lessor_legal_entity
+    local_definition: >-
+      Wynajmujący denotes the lessor party role; use this relationship only
+      when the lessor is a legal entity.
+    labels:
+      en: Polish lease lessor party
+      pl: Wynajmujący
+    local_terms:
+      pl: [wynajmujący]
+  - concept: property.lease.rent
+    local_definition: >-
+      Czynsz is the payment for use of the asset, distinct from service
+      charges even when invoiced together.
+    labels:
+      en: Polish lease rent
+      pl: Czynsz
+    local_terms:
+      pl: [czynsz]
+vocabularies: []

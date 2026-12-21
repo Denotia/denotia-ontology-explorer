@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "mistakes": [
+    {
+      "id": "duplicate-yaml-key",
+      "title": "Duplicate YAML mapping key",
+      "file": "fixtures/invalid/01-duplicate-key.yaml",
+      "expectedRuleId": "SYN_DUPLICATE_KEY",
+      "expectedSeverity": "error",
+      "expectedStage": "syntax",
+      "expectedLine": 7,
+      "why": "YAML 1.2 and Apache Ossie UniqueKeyLoader forbid repeated keys in the same mapping."
+    },
+    {
+      "id": "non-json-extension-scalar",
+      "title": "YAML native date inside nonportable_extensions.data",
+      "file": "fixtures/invalid/02-non-json-extension.yaml",
+      "expectedRuleId": "SYN_NON_JSON_EXTENSION_VALUE",
+      "expectedSeverity": "error",
+      "expectedStage": "syntax",
+      "expectedLine": 9,
+      "why": "Values inside nonportable_extensions[].data must be JSON-representable strings/numbers/booleans, not bare YAML dates."
+    },
+    {
+      "id": "unresolved-extends",
+      "title": "Concept extends an undeclared supertype",
+      "file": "fixtures/invalid/03-unresolved-extends.yaml",
+      "expectedRuleId": "ONT_UNRESOLVED_EXTENDS",
+      "expectedSeverity": "error",
+      "expectedStage": "semantic",
+      "expectedLine": 6,
+      "why": "Every supertype in extends[] must resolve to a declared or built-in concept."
+    },
+    {
+      "id": "extends-cycle",
+      "title": "Cyclic supertype hierarchy",
+      "file": "fixtures/invalid/04-extends-cycle.yaml",
+      "expectedRuleId": "ONT_EXTENDS_CYCLE",
+      "expectedSeverity": "error",
+      "expectedStage": "semantic",
+      "expectedLine": 4,
+      "why": "The extends relationship forms a strict DAG and cannot cycle."
+    },
+    {
+      "id": "valuetype-extends-entitytype",
+      "title": "ValueType extends an EntityType instead of a built-in ValueType",
+      "file": "fixtures/invalid/05-valuetype-no-builtin.yaml",
+      "expectedRuleId": "ONT_EXTENDS_KIND_MISMATCH",
+      "expectedSeverity": "error",
+      "expectedStage": "semantic",
+      "expectedLine": 8,
+      "why": "Every ValueType must directly or transitively extend a built-in value type (String, Integer, Decimal, etc.)."
+    },
+    {
+      "id": "invalid-identify-by",
+      "title": "identify_by references missing or unary relationship",
+      "file": "fixtures/invalid/06-invalid-identify-by.yaml",
+      "expectedRuleId": "ONT_INVALID_IDENTIFY_BY",
+      "expectedSeverity": "error",
+      "expectedStage": "semantic",
+      "expectedLine": 6,
+      "why": "Preferred identifiers in identify_by[] must be binary relationships declared on the concept."
+    },
+    {
+      "id": "ambiguous-repeated-role",
+      "title": "Same concept plays two roles without disambiguating role.name",
+      "file": "fixtures/invalid/07-ambiguous-repeated-role.yaml",
+      "expectedRuleId": "ONT_AMBIGUOUS_REPEATED_ROLE",
+      "expectedSeverity": "error",
+      "expectedStage": "semantic",
+      "expectedLine": 9,
+      "why": "When a concept plays multiple roles in one relationship (including Role 0), additional roles require role.name."
+    },
+    {
+      "id": "undeclared-qname-prefix",
+      "title": "QName IRI uses undeclared prefix",
+      "file": "fixtures/invalid/08-invalid-qname-prefix.yaml",
+      "expectedRuleId": "ONT_INVALID_PREFIX_OR_QNAME",
+      "expectedSeverity": "error",
+      "expectedStage": "semantic",
+      "expectedLine": 8,
+      "why": "QName IRIs (prefix:local) must declare their prefix in top-level prefixes."
+    },
+    {
+      "id": "unbound-verbalizes-placeholder",
+      "title": "verbalizes placeholder does not match any relationship role",
+      "file": "fixtures/invalid/09-unbound-verbalizes.yaml",
+      "expectedRuleId": "ONT_VERBALIZES_UNBOUND_PLACEHOLDER",
+      "expectedSeverity": "warning",
+      "expectedStage": "semantic",
+      "expectedLine": 8,
+      "why": "Every {Concept} or {Concept:role} placeholder in verbalizes[] should correspond to a declared role."
+    },
+    {
+      "id": "link-mapping-arity-mismatch",
+      "title": "link_mappings tree depth does not match relationship arity",
+      "file": "fixtures/invalid/10-link-arity-mismatch.yaml",
+      "expectedRuleId": "MAP_LINK_ARITY_MISMATCH",
+      "expectedSeverity": "error",
+      "expectedStage": "semantic",
+      "expectedLine": 40,
+      "why": "In Ossie mappings, a link_mappings node at depth d can only populate a relationship of arity d."
+    }
+  ]
+}

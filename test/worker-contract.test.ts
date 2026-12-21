@@ -1,0 +1,31 @@
+import { readFileSync } from "node:fs";
+import { expect, it, vi } from "vitest";
+import { WorkspaceWorkerClient } from "../apps/local-explorer/src/workers/workspace-worker-client.js";
+import { validateAgainstSchema } from "../packages/core/src/schema-test-utils.js";
+
+it("[REQ-IMP-001] [REQ-SRH-005] [REQ-DEF-002] emits contract-valid wire messages and assembles chunked imports in order", async () => {
+  const schema = JSON.parse(readFileSync("contracts/worker-protocol.schema.json","utf8"));
+  const validate = (data:unknown) => validateAgainstSchema(schema,data);
+  const sent: Record<string,unknown>[] = [];
+  const port = Object.assign(new EventTarget(),{postMessage:(data:Record<string,unknown>) => sent.push(data), terminate:vi.fn()});
+  const client = new WorkspaceWorkerClient(port as unknown as Worker);
+  const reply = (data:object) => port.dispatchEvent(new MessageEvent("message",{data:{...data,requestId:sent.at(-1)?.["requestId"]}}));
+  const imported = client.importWorkspace([{relativePath:"dir/a.yaml",file:new File(["name: a"],"a.yaml")}]);
+  reply({type:"GRAPH_CHUNK",nodes:[{id:"A"}],edges:[]});
+  reply({type:"GRAPH_CHUNK",nodes:[{id:"B"}],edges:[{id:"E"}]});
+  reply({type:"WORKSPACE_IMPORTED",graph:{nodes:[],edges:[]},evidence:{}});
+  expect((await imported).graph).toMatchObject({nodes:[{id:"A"},{id:"B"}],edges:[{id:"E"}]});
+  const search = client.search("lease",10,{domain:"lease",profile:["pl","global"]});
+  reply({type:"SEARCH_RESULTS",results:[]});
+  await search;
+  expect(sent.at(-1)?.["facets"]).toEqual({domains:["lease"],profiles:["pl","global"]});
+  const project = client.project({viewType:"derivation_lineage",anchorNodeId:"A",direction:"both",hops:3,includeValueTypes:true});
+  reply({type:"PROJECTION_READY",projection:{}});
+  await project;
+  const excerpt = client.getSourceExcerpt("a",1,2,1,"/description");
+  reply({type:"SOURCE_EXCERPT",text:"A"});
+  await excerpt;
+  sent.forEach(request => expect(validate(request)).toEqual([]));
+  expect(validate({...sent[2],anchorNodeId:"not the wire name"})).not.toEqual([]);
+  client.close();
+});

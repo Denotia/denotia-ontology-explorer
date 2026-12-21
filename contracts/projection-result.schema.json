@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://denotia.io/schemas/ontology-viewer/contracts/projection-result.schema.json",
+  "title": "Synchronized Graph and Table Projection Result",
+  "description": "Shared projection contract enforcing 1:1 parity between graph canvases and accessible HTML tables (ADR-003).",
+  "type": "object",
+  "required": [
+    "viewType",
+    "anchorNodeId",
+    "nodes",
+    "edges",
+    "tableRows",
+    "truncated",
+    "totalMatchingNodes",
+    "warnings"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "viewType": {
+      "enum": [
+        "domain_map",
+        "curated_viewpoint",
+        "concept_neighborhood",
+        "concept_overview",
+        "three_layer_mapping",
+        "derivation_lineage",
+        "business_lineage",
+        "concept_diff"
+      ]
+    },
+    "anchorNodeId": {
+      "type": ["string", "null"]
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "layer",
+          "label",
+          "qualifiedName",
+          "conceptType",
+          "definition",
+          "provenanceLabel"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "kind": { "type": "string", "minLength": 1 },
+          "layer": { "enum": ["ontological", "logical", "physical", "companion"] },
+          "label": { "type": "string", "minLength": 1 },
+          "qualifiedName": { "type": ["string", "null"] },
+          "conceptType": { "enum": ["EntityType", "ValueType", "BuiltIn", null] },
+          "definition": { "type": "string" },
+          "provenanceLabel": { "type": "string", "minLength": 1 },
+          "attributes": { "type": "object" },
+          "roles": { "type": "array", "items": { "type": "object" } },
+          "multiplicity": { "enum": ["ManyToOne", "OneToOne", "OneToMany", null] },
+          "verbalizes": { "type": "array", "items": { "type": "string" } },
+          "iri": { "type": ["object", "null"] }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "type", "layer", "source", "target", "label"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "type": { "type": "string", "minLength": 1 },
+          "layer": { "enum": ["ontological", "logical", "physical", "companion"] },
+          "source": { "type": "string", "minLength": 1 },
+          "target": { "type": "string", "minLength": 1 },
+          "label": { "type": "string" },
+          "metadata": { "type": "object" },
+          "provenanceLabel": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "tableRows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "itemType",
+          "kind",
+          "layer",
+          "label",
+          "qualifiedName",
+          "summary",
+          "provenanceLabel"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "itemType": { "enum": ["node", "edge"] },
+          "kind": { "type": "string", "minLength": 1 },
+          "layer": { "enum": ["ontological", "logical", "physical", "companion"] },
+          "label": { "type": "string", "minLength": 1 },
+          "qualifiedName": { "type": "string" },
+          "summary": { "type": "string" },
+          "provenanceLabel": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "truncated": { "type": "boolean" },
+    "totalMatchingNodes": { "type": "integer", "minimum": 0 },
+    "warnings": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

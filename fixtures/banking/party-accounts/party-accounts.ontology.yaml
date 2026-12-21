@@ -1,0 +1,304 @@
+version: "0.3.0.dev0"
+name: banking_party_accounts
+description: >-
+  Retail and commercial banking foundational ontology covering branch network,
+  party KYC/AML onboarding, CASA and term deposit accounts, joint mandates, and
+  issued payment cards.
+requires:
+  - COUNT[BankBranch] > 0
+  - COUNT[BankingParty] > 0
+  - COUNT[BankAccount] > 0
+ontology:
+  - concept: PartyNumber
+    type: ValueType
+    description: Canonical core-banking customer or counterparty identifier.
+    extends: [String]
+  - concept: PartyLegalName
+    type: ValueType
+    description: Registered legal name or full natural-person name of a banking party.
+    extends: [String]
+  - concept: BranchCode
+    type: ValueType
+    description: Internal booking branch code within the retail and commercial bank.
+    extends: [String]
+  - concept: BranchName
+    type: ValueType
+    description: Official operational name of a bank branch or corporate booking center.
+    extends: [String]
+  - concept: IbanNumber
+    type: ValueType
+    description: International Bank Account Number formatted per ISO 13616 (up to 34 characters).
+    extends: [String]
+    requires:
+      - LENGTH(IbanNumber) <= 34
+  - concept: BicCode
+    type: ValueType
+    description: ISO 9362 Business Identifier Code (8 or 11 alphanumeric characters) for financial institutions.
+    extends: [String]
+  - concept: CardToken
+    type: ValueType
+    description: PCI-DSS tokenized payment card surrogate identifier replacing the primary account number.
+    extends: [String]
+  - concept: CurrencyCode
+    type: ValueType
+    description: ISO 4217 three-letter alphabetic currency code.
+    extends: [String]
+    requires:
+      - LENGTH(CurrencyCode) == 3
+  - concept: MonetaryBalance
+    type: ValueType
+    description: Exact decimal monetary amount expressed in an explicitly paired ISO 4217 currency.
+    extends: [Decimal]
+  - concept: InterestRateBps
+    type: ValueType
+    description: Annualized contractual or accrued interest rate expressed in basis points.
+    extends: [Decimal]
+  - concept: KycRiskTier
+    type: ValueType
+    description: Know-Your-Customer due-diligence risk tier assigned during onboarding or periodic review.
+    extends: [String]
+  - concept: CountryIsoCode
+    type: ValueType
+    description: ISO 3166-1 alpha-2 country code used for branch location, party domicile, or collateral jurisdiction.
+    extends: [String]
+    requires:
+      - LENGTH(CountryIsoCode) == 2
+
+  - concept: BankBranch
+    type: EntityType
+    description: Physical retail branch or commercial booking unit where parties and accounts are domiciled.
+    identify_by: [branch_code]
+    relationships:
+      - name: branch_code
+        description: Unique internal identifier of the booking branch.
+        roles:
+          - concept: BranchCode
+        multiplicity: OneToOne
+        verbalizes:
+          - "{BankBranch} is identified by {BranchCode}"
+      - name: branch_name
+        description: Display name of the branch or booking unit.
+        roles:
+          - concept: BranchName
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{BankBranch} has name {BranchName}"
+      - name: swift_bic
+        description: SWIFT BIC code assigned to the branch for payment routing.
+        roles:
+          - concept: BicCode
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{BankBranch} routes messages under {BicCode}"
+      - name: country_code
+        description: Country jurisdiction in which the branch operates.
+        roles:
+          - concept: CountryIsoCode
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{BankBranch} operates in {CountryIsoCode}"
+      - name: net_interest_income_ytd
+        description: Year-to-date branch net interest income (loan interest income less deposit interest expense).
+        roles:
+          - concept: MonetaryBalance
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{BankBranch} generates year-to-date net interest income {MonetaryBalance}"
+      - name: loan_to_deposit_ratio
+        description: Branch liquidity ratio of gross customer loans to settled customer deposits.
+        roles:
+          - concept: Decimal
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{BankBranch} maintains loan-to-deposit ratio {Decimal}"
+
+  - concept: BankingParty
+    type: EntityType
+    description: Retail individual or commercial legal entity onboarded under KYC/AML controls.
+    identify_by: [party_number]
+    relationships:
+      - name: party_number
+        description: Unique core-banking party identifier.
+        roles:
+          - concept: PartyNumber
+        multiplicity: OneToOne
+        verbalizes:
+          - "{BankingParty} is identified by {PartyNumber}"
+      - name: legal_name
+        description: Full legal or natural name verified at KYC onboarding.
+        roles:
+          - concept: PartyLegalName
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{BankingParty} has verified legal name {PartyLegalName}"
+      - name: kyc_risk_tier
+        description: Assigned AML/KYC due-diligence risk classification.
+        roles:
+          - concept: KycRiskTier
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{BankingParty} carries KYC risk tier {KycRiskTier}"
+      - name: domicile_country
+        description: Verified country of legal domicile or primary residence.
+        roles:
+          - concept: CountryIsoCode
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{BankingParty} is domiciled in {CountryIsoCode}"
+      - name: home_branch
+        description: Relationship-owning branch responsible for KYC review.
+        roles:
+          - concept: BankBranch
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{BankingParty} is managed by home branch {BankBranch}"
+      - name: pep_flagged
+        description: Indicates the party or a beneficial owner is a Politically Exposed Person requiring Enhanced Due Diligence.
+        verbalizes:
+          - "{BankingParty} is flagged as a politically exposed person"
+
+  - concept: HighRiskParty
+    type: EntityType
+    description: Banking party subject to Enhanced Due Diligence due to PEP status.
+    extends: [BankingParty]
+    identify_by: [party_number]
+    derived_by:
+      - EXISTS ( BankingParty.pep_flagged )
+
+  - concept: BankAccount
+    type: EntityType
+    description: Customer deposit or current account identified by an ISO 13616 IBAN.
+    identify_by: [iban]
+    relationships:
+      - name: iban
+        description: Globally unique IBAN identifying the deposit or current account.
+        roles:
+          - concept: IbanNumber
+        multiplicity: OneToOne
+        verbalizes:
+          - "{BankAccount} is identified by {IbanNumber}"
+      - name: primary_holder
+        description: Primary legal account holder responsible for contractual terms and statements.
+        roles:
+          - concept: BankingParty
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{BankAccount} is held primarily by {BankingParty}"
+      - name: joint_holder
+        description: Additional co-holders authorized on a joint account mandate (many-to-many).
+        roles:
+          - concept: BankingParty
+        verbalizes:
+          - "{BankAccount} has joint holder {BankingParty}"
+      - name: domicile_branch
+        description: Branch where the account ledger is booked.
+        roles:
+          - concept: BankBranch
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{BankAccount} is domiciled at {BankBranch}"
+      - name: currency
+        description: Account denomination currency.
+        roles:
+          - concept: CurrencyCode
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{BankAccount} is denominated in {CurrencyCode}"
+      - name: ledger_balance
+        description: End-of-day settled accounting balance on the account ledger.
+        roles:
+          - concept: MonetaryBalance
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{BankAccount} carries settled ledger balance {MonetaryBalance}"
+      - name: available_balance
+        description: Real-time spendable balance net of holds and intraday authorizations.
+        roles:
+          - concept: MonetaryBalance
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{BankAccount} provides available balance {MonetaryBalance}"
+      - name: accrued_interest_rate
+        description: Deposit or current-account interest rate expressed in basis points.
+        roles:
+          - concept: InterestRateBps
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{BankAccount} accrues deposit interest at {InterestRateBps}"
+      - name: interest_expense_ytd
+        description: Year-to-date deposit interest expense paid or accrued on the account.
+        roles:
+          - concept: MonetaryBalance
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{BankAccount} incurs year-to-date deposit interest expense {MonetaryBalance}"
+      - name: account_frozen
+        description: Compliance or legal hold blocking outbound debit transactions on the account.
+        verbalizes:
+          - "{BankAccount} is frozen against outbound debits"
+
+  - concept: CurrentAccount
+    type: EntityType
+    description: Transactional demand deposit (CASA) account supporting payments, cards, and optional overdrafts.
+    extends: [BankAccount]
+    identify_by: [iban]
+    relationships:
+      - name: overdraft_limit
+        description: Approved uncommitted or committed intraday/overnight overdraft limit.
+        roles:
+          - concept: MonetaryBalance
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{CurrentAccount} carries approved overdraft limit {MonetaryBalance}"
+
+  - concept: TermDepositAccount
+    type: EntityType
+    description: Fixed-term deposit account locked until a contractual maturity date.
+    extends: [BankAccount]
+    identify_by: [iban]
+    relationships:
+      - name: maturity_date
+        description: Contractual date on which principal and accrued interest mature.
+        roles:
+          - concept: Date
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{TermDepositAccount} matures on {Date}"
+
+  - concept: PaymentCard
+    type: EntityType
+    description: Debit or commercial payment card linked to a funding bank account and an authorized cardholder.
+    identify_by: [card_token]
+    relationships:
+      - name: card_token
+        description: Tokenized surrogate key identifying the issued card instrument.
+        roles:
+          - concept: CardToken
+        multiplicity: OneToOne
+        verbalizes:
+          - "{PaymentCard} is identified by {CardToken}"
+      - name: funding_account
+        description: Underlying bank account debited when card transactions clear.
+        roles:
+          - concept: BankAccount
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{PaymentCard} settles against {BankAccount}"
+      - name: cardholder
+        description: Individual party embossed on and authorized to use the payment card.
+        roles:
+          - concept: BankingParty
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{PaymentCard} is issued to cardholder {BankingParty}"
+      - name: spending_limit
+        description: Daily point-of-sale and e-commerce authorization limit.
+        roles:
+          - concept: MonetaryBalance
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{PaymentCard} enforces daily spending limit {MonetaryBalance}"
+      - name: contactless_enabled
+        description: Indicates NFC tap-to-pay contactless transactions are enabled on the card.
+        verbalizes:
+          - "{PaymentCard} has contactless transactions enabled"

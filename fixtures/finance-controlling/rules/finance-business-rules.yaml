@@ -1,0 +1,54 @@
+registry_id: finance.rules.controls
+version: "0.1.0"
+status: descriptive_non_executable
+description: >-
+  Internal financial control invariants, close-governance locks, and non-derivation
+  safeguards across General Ledger and Management Controlling.
+rules:
+  - id: finance.ledger.rule.balanced_double_entry_journal
+    kind: consistency
+    severity: error
+    statement: >-
+      Every posted JournalEntry must balance to zero in functional currency: the sum
+      of debit_amount across all constituent JournalLine items must equal the sum of
+      credit_amount to exact decimal precision.
+    applies_to:
+      - {concept: JournalEntry}
+      - {concept: JournalLine, relationship: debit_amount}
+      - {concept: JournalLine, relationship: credit_amount}
+    on_violation: Reject unposted journal batch immediately; never auto-plug rounding residuals without an explicit FX difference line.
+
+  - id: finance.ledger.rule.closed_fiscal_period_posting_lock
+    kind: consistency
+    severity: error
+    statement: >-
+      No new JournalEntry or reversal may post into a FiscalPeriod on which the unary
+      period_closed lock holds.
+    applies_to:
+      - {concept: FiscalPeriod, relationship: period_closed}
+      - {concept: JournalEntry, relationship: fiscal_period}
+    on_violation: Block posting and require adjustment entry in the earliest open subsequent FiscalPeriod.
+
+  - id: finance.controlling.rule.overhead_allocation_weight_conservation
+    kind: plausibility
+    severity: warning
+    statement: >-
+      For each shared-service sender CostCenter participating in period-end overhead
+      assessment, the sum of AllocationWeight across receiving ProfitCenters should equal 100.
+    applies_to:
+      - {concept: CostCenter, relationship: allocates_overhead_to}
+    related_derivations:
+      - finance.reporting.drv.operating_ebit
+    on_violation: Hold period-end controlling assessment run and flag unallocated residual cost center balance for controller review.
+
+  - id: finance.ledger.rule.no_implicit_fx_spot_rate_inference
+    kind: non_derivation
+    severity: error
+    statement: >-
+      Never infer JournalEntry.exchange_rate from counterparty domicile, bank account
+      country, or period-average reporting rates when transaction_currency differs from
+      LegalEntity.functional_currency.
+    applies_to:
+      - {concept: JournalEntry, relationship: exchange_rate}
+      - {concept: JournalEntry, relationship: transaction_currency}
+    on_violation: Require explicit treasury spot rate or contractual hedge rate on the source accounting document.

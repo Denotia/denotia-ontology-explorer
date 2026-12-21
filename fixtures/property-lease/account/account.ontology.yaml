@@ -1,0 +1,42 @@
+version: 0.2.0.dev0
+name: Account
+description: Legal entities, statutory registrations, and contracting party representations.
+ontology:
+  - concept: property.account.legal_entity
+    description: Registered legal person capable of entering into agreements in its own name.
+    type: EntityType
+    identify_by: [legal_entity_id]
+    relationships:
+      - name: legal_entity_id
+        roles: [{concept: String}]
+        multiplicity: OneToOne
+        verbalizes: ["{property.account.legal_entity} is identified by {String}"]
+      - name: legal_name
+        roles: [{concept: String}]
+        multiplicity: ManyToOne
+        verbalizes: ["{property.account.legal_entity} has registered legal name {String}"]
+      - name: is_vat_registered
+        roles: [{concept: Boolean}]
+        multiplicity: ManyToOne
+        verbalizes: ["{property.account.legal_entity} has VAT registration status {Boolean}"]
+  - concept: property.account.legal_entity_registration
+    description: Statutory court, tax, or statistical registration record of a legal entity.
+    type: EntityType
+    identify_by: [registration_id]
+    relationships:
+      - name: registration_id
+        roles: [{concept: String}]
+        multiplicity: OneToOne
+        verbalizes: ["{property.account.legal_entity_registration} is identified by {String}"]
+      - name: legal_entity
+        roles: [{concept: property.account.legal_entity}]
+        multiplicity: ManyToOne
+        verbalizes: ["{property.account.legal_entity_registration} registers {property.account.legal_entity}"]
+      - name: identifier_scheme
+        roles: [{concept: String}]
+        multiplicity: ManyToOne
+        verbalizes: ["{property.account.legal_entity_registration} uses scheme {String}"]
+      - name: identifier_value
+        roles: [{concept: String}]
+        multiplicity: ManyToOne
+        verbalizes: ["{property.account.legal_entity_registration} has registration value {String}"]

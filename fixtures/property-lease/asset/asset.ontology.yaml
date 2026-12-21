@@ -1,0 +1,72 @@
+version: 0.2.0.dev0
+name: Asset
+description: Assets, their categories, individual units and catalog entries.
+ontology:
+  - concept: property.asset.asset
+    description: An identifiable item that a lessor can make available for use.
+    type: EntityType
+    identify_by: [asset_id]
+    relationships:
+      - name: asset_id
+        roles: [{concept: String}]
+        multiplicity: OneToOne
+        verbalizes: ["{property.asset.asset} is identified by {String}"]
+      - name: name
+        roles: [{concept: String}]
+        multiplicity: ManyToOne
+        verbalizes: ["{property.asset.asset} is named {String}"]
+      - name: available_quantity
+        roles: [{concept: property.core.quantity}]
+        multiplicity: ManyToOne
+        verbalizes: ["{property.asset.asset} has available quantity {property.core.quantity}"]
+      - name: category
+        roles: [{concept: property.asset.category}]
+        multiplicity: ManyToOne
+        verbalizes: ["{property.asset.asset} belongs to {property.asset.category}"]
+  - concept: property.asset.category
+    description: A named group of assets with similar functions.
+    type: EntityType
+    identify_by: [category_id]
+    relationships:
+      - name: category_id
+        roles: [{concept: String}]
+        multiplicity: OneToOne
+        verbalizes: ["{property.asset.category} is identified by {String}"]
+      - name: name
+        roles: [{concept: String}]
+        multiplicity: ManyToOne
+        verbalizes: ["{property.asset.category} is named {String}"]
+  - concept: property.asset.unit
+    description: An individually tracked unit of an asset.
+    type: EntityType
+    identify_by: [unit_id]
+    relationships:
+      - name: unit_id
+        roles: [{concept: String}]
+        multiplicity: OneToOne
+        verbalizes: ["{property.asset.unit} is identified by {String}"]
+      - name: asset
+        roles: [{concept: property.asset.asset}]
+        multiplicity: ManyToOne
+        verbalizes: ["{property.asset.unit} is a unit of {property.asset.asset}"]
+  - concept: property.asset.listing
+    description: An entry in an asset catalog, identified within its source.
+    type: EntityType
+    identify_by: [source, source_listing_id]
+    relationships:
+      - name: source
+        roles: [{concept: String}]
+        multiplicity: ManyToOne
+        verbalizes: ["{property.asset.listing} originates from source {String}"]
+      - name: source_listing_id
+        roles: [{concept: String}]
+        multiplicity: ManyToOne
+        verbalizes: ["{property.asset.listing} has source identifier {String}"]
+      - name: title
+        roles: [{concept: String}]
+        multiplicity: ManyToOne
+        verbalizes: ["{property.asset.listing} has catalog title {String}"]
+      - name: published_on
+        roles: [{concept: Date}]
+        multiplicity: ManyToOne
+        verbalizes: ["{property.asset.listing} was published on {Date}"]

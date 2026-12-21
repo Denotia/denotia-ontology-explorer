@@ -1,0 +1,9 @@
+version: "0.3.0.dev0"
+name: non_json_ext_model
+datasets:
+  - name: ORDERS
+    source: DB.PUBLIC.ORDERS
+    nonportable_extensions:
+      - vendor_name: SNOWFLAKE
+        data:
+          exported_on: 2026-12-04

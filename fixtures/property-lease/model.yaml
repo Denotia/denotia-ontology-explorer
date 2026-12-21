@@ -1,0 +1,36 @@
+model:
+  name: Property Lease
+  version: 0.6.0
+  ontology_format_version: 0.2.0.dev0
+  business_vocabularies: vocabularies/business-vocabularies.yaml
+  profiles:
+    - id: pl
+      file: profiles/pl/profile.yaml
+  derivations:
+    - id: lease
+      file: derivations/lease-derivations.yaml
+  business_rules:
+    - id: lease
+      file: rules/lease-business-rules.yaml
+  external_standards: standards/external-standards.yaml
+  reference_data:
+    - id: pl_asset_categories
+      country_code: PL
+      file: reference-data/pl/asset-categories.yaml
+  domains:
+    - id: core
+      namespace: property.core
+      ontology: core/core.ontology.yaml
+      depends_on: []
+    - id: asset
+      namespace: property.asset
+      ontology: asset/asset.ontology.yaml
+      depends_on: [core]
+    - id: account
+      namespace: property.account
+      ontology: account/account.ontology.yaml
+      depends_on: [core]
+    - id: lease
+      namespace: property.lease
+      ontology: lease/lease.ontology.yaml
+      depends_on: [core, asset, account]

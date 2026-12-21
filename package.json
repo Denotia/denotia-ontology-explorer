@@ -1,0 +1,69 @@
+{
+  "name": "denotia-ontology-explorer",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "author": "Denotia",
+  "description": "Local-first multilayer workbench and browser-safe format converters for Apache Ossie ontologies and semantic models.",
+  "homepage": "https://github.com/denotia/denotia-ontology-explorer",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/denotia/denotia-ontology-explorer.git"
+  },
+  "bugs": {
+    "url": "https://github.com/denotia/denotia-ontology-explorer/issues"
+  },
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "check": "npm run typecheck && npm run lint && npm run test:unit && npm run catalog:check && npm run verify:harness && npm run build",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "npm run test:unit",
+    "test:unit": "vitest run --exclude test/scale-performance.test.ts",
+    "test:perf": "vitest run test/scale-performance.test.ts",
+    "test:perf:browser": "playwright test --config playwright.perf.config.ts",
+    "test:e2e": "playwright test",
+    "workspace:check": "tsx packages/core/src/cli/check-workspace.ts",
+    "catalog:check": "tsx scripts/check-catalog.ts --check",
+    "catalog:export": "tsx scripts/check-catalog.ts --write",
+    "scale:generate": "tsx scripts/generate-scale-fixture.ts",
+    "schemas:sync": "node scripts/sync-schemas.mjs",
+    "verify:harness": "tsx scripts/verify-harness.ts",
+    "verify:traceability": "tsx scripts/verify-harness.ts --traceability-only",
+    "verify:python-parity": "python scripts/verify-python-parity.py",
+    "manifest:update": "tsx scripts/verify-harness.ts --update-manifest",
+    "build": "npm --workspace @denotia/local-explorer run build",
+    "dev": "npm --workspace @denotia/local-explorer run dev"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.2",
+    "@eslint/js": "^9.22.0",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^22.13.10",
+    "@types/react": "^19.0.10",
+    "@types/react-dom": "^19.0.4",
+    "@vitejs/plugin-react": "^4.3.4",
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
+    "eslint": "^9.22.0",
+    "playwright": "^1.66.1",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2",
+    "typescript-eslint": "^8.26.1",
+    "vite": "^6.2.2",
+    "vitest": "^5.1.2",
+    "yaml": "^2.7.0"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "esbuild@0.25.12": true,
+    "fsevents@2.3.2": true
+  }
+}

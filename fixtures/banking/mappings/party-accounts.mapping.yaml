@@ -1,0 +1,196 @@
+version: "0.3.0.dev0"
+name: banking_party_accounts_mapping
+description: >-
+  Maps branches, KYC parties, CASA and term deposit accounts, M:N joint account
+  holders, and tokenized payment cards from retail_commercial_banking_sm onto
+  the banking_party_accounts ontology.
+ontology_ref:
+  name: banking_party_accounts
+  iri: ../party-accounts/party-accounts.ontology.yaml
+semantic_model_ref:
+  name: retail_commercial_banking_sm
+  iri: ../banking.semantic_model.yaml
+concept_mappings:
+  - concept: BankBranch
+    object_mappings:
+      - referent_mappings:
+          - relationship: branch_code
+            expression: BRANCHES.branch_code
+    link_mappings:
+      - object_mapping:
+          referent_mappings:
+            - relationship: branch_code
+              expression: BRANCHES.branch_code
+        children:
+          - relationship: branch_name
+            object_mapping:
+              concept: BranchName
+              expression: BRANCHES.branch_name
+          - relationship: swift_bic
+            object_mapping:
+              concept: BicCode
+              expression: BRANCHES.swift_bic
+          - relationship: country_code
+            object_mapping:
+              concept: CountryIsoCode
+              expression: BRANCHES.country_code
+
+  - concept: BankingParty
+    object_mappings:
+      - referent_mappings:
+          - relationship: party_number
+            expression: BANK_PARTIES.party_number
+    link_mappings:
+      - object_mapping:
+          referent_mappings:
+            - relationship: party_number
+              expression: BANK_PARTIES.party_number WHERE ( BANK_PARTIES.is_pep_flagged == TRUE )
+        relationship: pep_flagged
+      - object_mapping:
+          referent_mappings:
+            - relationship: party_number
+              expression: BANK_PARTIES.party_number
+        children:
+          - relationship: legal_name
+            object_mapping:
+              concept: PartyLegalName
+              expression: BANK_PARTIES.legal_name
+          - relationship: kyc_risk_tier
+            object_mapping:
+              concept: KycRiskTier
+              expression: BANK_PARTIES.kyc_risk_tier
+          - relationship: domicile_country
+            object_mapping:
+              concept: CountryIsoCode
+              expression: BANK_PARTIES.domicile_country
+          - relationship: home_branch
+            object_mapping:
+              concept: BankBranch
+              referent_mappings:
+                - relationship: branch_code
+                  expression: BANK_PARTIES.home_branch_code
+
+  - concept: BankAccount
+    object_mappings:
+      - referent_mappings:
+          - relationship: iban
+            expression: BANK_ACCOUNTS.iban
+    link_mappings:
+      - object_mapping:
+          referent_mappings:
+            - relationship: iban
+              expression: BANK_ACCOUNTS.iban WHERE ( BANK_ACCOUNTS.is_frozen == TRUE )
+        relationship: account_frozen
+      - object_mapping:
+          referent_mappings:
+            - relationship: iban
+              expression: ACCOUNT_JOINT_HOLDERS.iban
+        children:
+          - relationship: joint_holder
+            object_mapping:
+              concept: BankingParty
+              referent_mappings:
+                - relationship: party_number
+                  expression: ACCOUNT_JOINT_HOLDERS.party_number
+      - object_mapping:
+          referent_mappings:
+            - relationship: iban
+              expression: BANK_ACCOUNTS.iban
+        children:
+          - relationship: primary_holder
+            object_mapping:
+              concept: BankingParty
+              referent_mappings:
+                - relationship: party_number
+                  expression: BANK_ACCOUNTS.primary_party_number
+          - relationship: domicile_branch
+            object_mapping:
+              concept: BankBranch
+              referent_mappings:
+                - relationship: branch_code
+                  expression: BANK_ACCOUNTS.domicile_branch_code
+          - relationship: currency
+            object_mapping:
+              concept: CurrencyCode
+              expression: BANK_ACCOUNTS.currency_code
+          - relationship: ledger_balance
+            object_mapping:
+              concept: MonetaryBalance
+              expression: BANK_ACCOUNTS.ledger_balance
+          - relationship: available_balance
+            object_mapping:
+              concept: MonetaryBalance
+              expression: BANK_ACCOUNTS.available_balance
+          - relationship: accrued_interest_rate
+            object_mapping:
+              concept: InterestRateBps
+              expression: BANK_ACCOUNTS.accrued_rate_bps
+          - relationship: interest_expense_ytd
+            object_mapping:
+              concept: MonetaryBalance
+              expression: BANK_ACCOUNTS.interest_expense_ytd
+
+  - concept: CurrentAccount
+    object_mappings:
+      - referent_mappings:
+          - relationship: iban
+            expression: BANK_ACCOUNTS.iban WHERE ( BANK_ACCOUNTS.account_product_type == 'CURRENT' )
+    link_mappings:
+      - object_mapping:
+          referent_mappings:
+            - relationship: iban
+              expression: BANK_ACCOUNTS.iban WHERE ( BANK_ACCOUNTS.account_product_type == 'CURRENT' )
+        children:
+          - relationship: overdraft_limit
+            object_mapping:
+              concept: MonetaryBalance
+              expression: BANK_ACCOUNTS.overdraft_limit
+
+  - concept: TermDepositAccount
+    object_mappings:
+      - referent_mappings:
+          - relationship: iban
+            expression: BANK_ACCOUNTS.iban WHERE ( BANK_ACCOUNTS.account_product_type == 'TERM_DEPOSIT' )
+    link_mappings:
+      - object_mapping:
+          referent_mappings:
+            - relationship: iban
+              expression: BANK_ACCOUNTS.iban WHERE ( BANK_ACCOUNTS.account_product_type == 'TERM_DEPOSIT' )
+        children:
+          - relationship: maturity_date
+            object_mapping:
+              concept: Date
+              expression: BANK_ACCOUNTS.maturity_date
+
+  - concept: PaymentCard
+    object_mappings:
+      - referent_mappings:
+          - relationship: card_token
+            expression: PAYMENT_CARDS.card_token
+    link_mappings:
+      - object_mapping:
+          referent_mappings:
+            - relationship: card_token
+              expression: PAYMENT_CARDS.card_token WHERE ( PAYMENT_CARDS.contactless_enabled == TRUE )
+        relationship: contactless_enabled
+      - object_mapping:
+          referent_mappings:
+            - relationship: card_token
+              expression: PAYMENT_CARDS.card_token
+        children:
+          - relationship: funding_account
+            object_mapping:
+              concept: BankAccount
+              referent_mappings:
+                - relationship: iban
+                  expression: PAYMENT_CARDS.funding_iban
+          - relationship: cardholder
+            object_mapping:
+              concept: BankingParty
+              referent_mappings:
+                - relationship: party_number
+                  expression: PAYMENT_CARDS.cardholder_party_number
+          - relationship: spending_limit
+            object_mapping:
+              concept: MonetaryBalance
+              expression: PAYMENT_CARDS.daily_spending_limit

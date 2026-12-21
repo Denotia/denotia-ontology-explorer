@@ -1,0 +1,12 @@
+.ose-graph-stage { min-width: 0; overflow-wrap: anywhere; }
+.ose-graph-stage > * + * { margin-top: .65rem; }
+.ose-graph-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
+.ose-graph-stage summary { cursor: pointer; padding: .3rem; }
+.ose-graph-stage :focus-visible { outline: 3px solid var(--ose-focus-ring); outline-offset: 2px; }
+.ose-graph-canvas { position: relative; width: 100%; height: clamp(18rem, 50vh, 32rem); margin: .6rem 0;
+  border: 1px solid var(--ose-border-strong); border-radius: .4rem; background: var(--ose-bg-surface); overflow: hidden; }
+.ose-stage-items { max-height: 25rem; overflow: auto; }
+.ose-stage-items li { margin: .4rem 0; }
+.ose-graph-stage .ose-table-wrap { max-height: 40rem; overflow: auto; }
+.ose-graph-stage aside { background: var(--ose-bg-surface-subtle); color: var(--ose-text-primary); border-inline-start: 4px solid var(--ose-accent); padding: .7rem; }
+.ose-graph-stage aside p { margin: .35rem 0; }

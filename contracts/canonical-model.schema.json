@@ -1,0 +1,572 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://denotia.io/schemas/ontology-viewer/contracts/canonical-model.schema.json",
+  "title": "Denotia Ontology Explorer Canonical Graph",
+  "description": "Lossless, three-layer + companion canonical semantic graph for Apache Ossie ontologies, semantic models, mappings, and enterprise companion artifacts.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "workspaceId",
+    "documents",
+    "nodes",
+    "edges",
+    "diagnostics"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "2.0.0"
+    },
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ossieVersionsDetected": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "documents": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/document"
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/node"
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/edge"
+      }
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/diagnostic"
+      }
+    }
+  },
+  "$defs": {
+    "layerKind": {
+      "type": "string",
+      "enum": [
+        "ontological",
+        "logical",
+        "physical",
+        "companion"
+      ]
+    },
+    "documentKind": {
+      "type": "string",
+      "enum": [
+        "ossie_ontology",
+        "ossie_semantic_model",
+        "ossie_mapping",
+        "companion_model_registry",
+        "companion_glossary",
+        "companion_vocabularies",
+        "companion_profile",
+        "companion_derivations",
+        "companion_business_rules",
+        "companion_external_standards",
+        "companion_reference_data",
+        "companion_semantic_gaps",
+        "companion_field_status",
+        "companion_vocabulary_status",
+        "companion_viewpoints",
+        "unknown_document"
+      ]
+    },
+    "nodeKind": {
+      "type": "string",
+      "enum": [
+        "ontology",
+        "domain",
+        "concept",
+        "ontology_relationship",
+        "semantic_model",
+        "dataset",
+        "field",
+        "dataset_relationship",
+        "metric",
+        "ontology_mapping",
+        "concept_mapping",
+        "link_mapping_node",
+        "physical_relation",
+        "external_system",
+        "glossary_term",
+        "vocabulary",
+        "vocabulary_value",
+        "profile",
+        "descriptive_derivation",
+        "business_rule",
+        "external_standard",
+        "reference_data_list",
+        "semantic_gap",
+        "source_field_status",
+        "source_vocabulary_status",
+        "use_case_contract",
+        "curated_viewpoint"
+      ]
+    },
+    "edgeType": {
+      "type": "string",
+      "enum": [
+        "EXTENDS",
+        "IDENTIFIED_BY",
+        "DECLARES_RELATIONSHIP",
+        "HAS_ROLE",
+        "DERIVES_FROM",
+        "REQUIRES_REF",
+        "DOMAIN_DEPENDS_ON",
+        "MAPS_CONCEPT_TO_DATASET",
+        "MAPS_RELATIONSHIP_ROLE",
+        "RESOLVES_REFERENT",
+        "DATASET_HAS_FIELD",
+        "DATASET_HAS_METRIC",
+        "DATASET_JOIN",
+        "REFERENCES_FIELD",
+        "EVALUATES_METRIC",
+        "BACKED_BY_PHYSICAL",
+        "DESIGNATES_TERM",
+        "GOVERNS_VOCABULARY",
+        "VOCABULARY_HAS_VALUE",
+        "ANNOTATES_PROFILE",
+        "DESCRIBES_DERIVATION_INPUT",
+        "DESCRIBES_DERIVATION_OUTPUT",
+        "APPLIES_RULE",
+        "ALIGNS_STANDARD",
+        "RECOGNIZES_INSTANCES",
+        "RECORDS_GAP",
+        "CORRESPONDS_SOURCE_FIELD",
+        "CORRESPONDS_VOCABULARY",
+        "BINDS_CONTRACT",
+        "INCLUDES_IN_VIEWPOINT"
+      ]
+    },
+    "provenance": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/sourceLocation"
+        },
+        {
+          "$ref": "#/$defs/builtinProvenance"
+        }
+      ]
+    },
+    "builtinProvenance": {
+      "type": "object",
+      "required": [
+        "origin",
+        "specRef"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "origin": {
+          "const": "builtin"
+        },
+        "specRef": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "sourceLocation": {
+      "type": "object",
+      "required": [
+        "origin",
+        "documentId",
+        "relativePath",
+        "path"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "origin": {
+          "type": "string",
+          "enum": [
+            "source"
+          ],
+          "default": "source"
+        },
+        "documentId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "relativePath": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "description": "JSON Pointer (RFC 6901) or dotted YAML path within the document"
+        },
+        "startLine": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "startColumn": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "endLine": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "endColumn": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "startOffset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "endOffset": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "document": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "relativePath",
+        "mediaType",
+        "detectedKind",
+        "sha256",
+        "byteLength"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "relativePath": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mediaType": {
+          "enum": [
+            "application/yaml",
+            "application/json"
+          ]
+        },
+        "detectedKind": {
+          "$ref": "#/$defs/documentKind"
+        },
+        "schemaVersion": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "byteLength": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "exactText": {
+          "type": "string",
+          "description": "Exact unmodified source text. May be omitted on lightweight UI snapshots when served on-demand from worker DocumentTextStore."
+        },
+        "prefixes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "roleBinding": {
+      "type": "object",
+      "required": [
+        "position",
+        "conceptId",
+        "implicitFirstRole"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "position": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "conceptId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "roleName": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "implicitFirstRole": {
+          "type": "boolean"
+        },
+        "annotations": {
+          "type": "object"
+        },
+        "provenance": {
+          "$ref": "#/$defs/provenance"
+        }
+      }
+    },
+    "node": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "layer",
+        "label",
+        "provenance"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "$ref": "#/$defs/nodeKind"
+        },
+        "layer": {
+          "$ref": "#/$defs/layerKind"
+        },
+        "domainId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "qualifiedName": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "localName": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "conceptType": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "EntityType",
+            "ValueType",
+            "BuiltIn",
+            null
+          ]
+        },
+        "definition": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "synonyms": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "iri": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "raw"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "raw": {
+              "type": "string"
+            },
+            "expanded": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "prefix": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/roleBinding"
+          }
+        },
+        "multiplicity": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "ManyToOne",
+            "OneToOne",
+            "OneToMany",
+            null
+          ]
+        },
+        "verbalizes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "attributes": {
+          "type": "object",
+          "description": "Typed kind-specific attributes (e.g., identifyBy, requires, derivedBy, expression, datatype, exhaustiveness, guards)."
+        },
+        "annotations": {
+          "type": "object"
+        },
+        "nonportableExtensions": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "extensions": {
+          "type": "object",
+          "description": "Lossless container for unrecognized or vendor-specific fields."
+        },
+        "provenance": {
+          "$ref": "#/$defs/provenance"
+        }
+      }
+    },
+    "edge": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "layer",
+        "origin",
+        "source",
+        "target",
+        "provenance"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "$ref": "#/$defs/edgeType"
+        },
+        "layer": {
+          "$ref": "#/$defs/layerKind"
+        },
+        "origin": {
+          "type": "string",
+          "enum": [
+            "declared",
+            "implicit_builtin",
+            "parsed_expression"
+          ]
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1
+        },
+        "label": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "metadata": {
+          "type": "object"
+        },
+        "provenance": {
+          "$ref": "#/$defs/provenance"
+        }
+      }
+    },
+    "diagnostic": {
+      "type": "object",
+      "required": [
+        "severity",
+        "stage",
+        "ruleId",
+        "message",
+        "location"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "severity": {
+          "enum": [
+            "fatal",
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "stage": {
+          "enum": [
+            "syntax",
+            "schema",
+            "semantic",
+            "companion",
+            "lint"
+          ]
+        },
+        "ruleId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "remediation": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "location": {
+          "$ref": "#/$defs/sourceLocation"
+        }
+      }
+    }
+  }
+}

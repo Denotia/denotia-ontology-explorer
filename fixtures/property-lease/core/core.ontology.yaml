@@ -1,0 +1,91 @@
+version: 0.2.0.dev0
+name: Core
+description: Shared units, monetary amounts, rates, durations, percentages and quantities.
+ontology:
+  - concept: property.core.currency
+    description: ISO 4217 three-letter currency code; never inferred from language or bare numbers.
+    type: ValueType
+    extends: [String]
+  - concept: property.core.quantity_uom
+    description: Unit used to count or measure an asset allocation, such as items or hours.
+    type: ValueType
+    extends: [String]
+  - concept: property.core.quantity_basis
+    description: Meaning of a quantity, such as available, agreed or billable.
+    type: ValueType
+    extends: [String]
+  - concept: property.core.time_uom
+    description: Calendar recurrence or duration unit (such as month, quarter, or year).
+    type: ValueType
+    extends: [String]
+  - concept: property.core.percentage
+    description: Percentage expressed in parts per hundred (for example 8.5 means 8.5 percent).
+    type: ValueType
+    extends: [Decimal]
+  - concept: property.core.quantity
+    description: A numeric quantity with an explicit unit and basis.
+    type: EntityType
+    identify_by: [measurement_id]
+    relationships:
+      - name: measurement_id
+        roles: [{concept: String}]
+        multiplicity: OneToOne
+        verbalizes: ["{property.core.quantity} is identified by {String}"]
+      - name: value
+        roles: [{concept: Decimal}]
+        multiplicity: ManyToOne
+        verbalizes: ["{property.core.quantity} has numeric value {Decimal}"]
+      - name: unit
+        roles: [{concept: property.core.quantity_uom}]
+        multiplicity: ManyToOne
+        verbalizes: ["{property.core.quantity} uses unit {property.core.quantity_uom}"]
+      - name: basis
+        roles: [{concept: property.core.quantity_basis}]
+        multiplicity: ManyToOne
+        verbalizes: ["{property.core.quantity} uses basis {property.core.quantity_basis}"]
+  - concept: property.core.periodic_monetary_amount
+    description: Monetary amount paired with explicit ISO currency and recurrence period.
+    type: EntityType
+    identify_by: [amount_id]
+    relationships:
+      - name: amount_id
+        roles: [{concept: String}]
+        multiplicity: OneToOne
+        verbalizes: ["{property.core.periodic_monetary_amount} is identified by {String}"]
+      - name: value
+        roles: [{concept: Decimal}]
+        multiplicity: ManyToOne
+        verbalizes: ["{property.core.periodic_monetary_amount} has amount {Decimal}"]
+      - name: currency
+        roles: [{concept: property.core.currency}]
+        multiplicity: ManyToOne
+        verbalizes: ["{property.core.periodic_monetary_amount} is denominated in {property.core.currency}"]
+      - name: period
+        roles: [{concept: property.core.time_uom}]
+        multiplicity: ManyToOne
+        verbalizes: ["{property.core.periodic_monetary_amount} recurs per {property.core.time_uom}"]
+  - concept: property.core.monetary_rate
+    description: Monetary rate per specified unit and recurrence period.
+    type: EntityType
+    identify_by: [rate_id]
+    relationships:
+      - name: rate_id
+        roles: [{concept: String}]
+        multiplicity: OneToOne
+        verbalizes: ["{property.core.monetary_rate} is identified by {String}"]
+      - name: value
+        roles: [{concept: Decimal}]
+        multiplicity: ManyToOne
+        verbalizes: ["{property.core.monetary_rate} has rate {Decimal}"]
+      - name: currency
+        roles: [{concept: property.core.currency}]
+        multiplicity: ManyToOne
+        verbalizes: ["{property.core.monetary_rate} uses currency {property.core.currency}"]
+      - name: quantity_uom
+        roles: [{concept: property.core.quantity_uom}]
+        multiplicity: ManyToOne
+        verbalizes: ["{property.core.monetary_rate} is priced per {property.core.quantity_uom}"]
+      - name: period
+        roles: [{concept: property.core.time_uom}]
+        multiplicity: ManyToOne
+        verbalizes: ["{property.core.monetary_rate} applies per {property.core.time_uom}"]

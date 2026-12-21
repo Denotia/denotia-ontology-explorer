@@ -1,0 +1,46 @@
+registry_id: finance.standards.external
+version: "0.1.0"
+status: working_draft
+description: >-
+  Alignment of Corporate Finance, General Ledger, and Profitability concepts with
+  international accounting and financial reporting standards.
+standards:
+  - id: ifrs_15
+    name: "IFRS 15 — Revenue from Contracts with Customers"
+    publisher: IASB
+    identifier: urn:ifrs:std:ifrs:15
+    alignment: asserted
+    applies_to:
+      - {concept: ProfitabilityReport, relationship: gross_revenue}
+      - {concept: ProfitabilityReport, relationship: sales_deductions}
+    note: Gross revenue and variable consideration rebates/deductions remain separated prior to net revenue and Gross Margin calculation.
+
+  - id: ias_1
+    name: "IAS 1 — Presentation of Financial Statements"
+    publisher: IASB
+    identifier: urn:ifrs:std:ias:1
+    alignment: declared_by_definition
+    applies_to:
+      - {concept: FinancialStatementLine}
+      - {concept: GlAccount, relationship: account_category}
+    note: Governs non-offsetting presentation of assets, liabilities, equity, income, and expense lines across primary financial statements.
+
+  - id: ias_21
+    name: "IAS 21 — The Effects of Changes in Foreign Exchange Rates"
+    publisher: IASB
+    identifier: urn:ifrs:std:ias:21
+    alignment: asserted
+    applies_to:
+      - {concept: LegalEntity, relationship: functional_currency}
+      - {concept: JournalEntry, relationship: exchange_rate}
+    note: Distinguishes transaction currency, legal-entity functional currency, and group presentation currency.
+
+  - id: xbrl_gl
+    name: "XBRL Global Ledger Taxonomy Framework"
+    publisher: XBRL International
+    identifier: https://specifications.xbrl.org/work-product-index-gl-gl-2015.html
+    alignment: candidate
+    applies_to:
+      - {concept: JournalEntry}
+      - {concept: JournalLine}
+    note: Maps double-entry journal header and line audit-trail grain to standardized XBRL GL entryHeader and entryDetail structures.

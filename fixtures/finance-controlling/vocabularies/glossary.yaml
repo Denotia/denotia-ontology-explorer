@@ -1,0 +1,60 @@
+version: "0.1.0"
+terms:
+  - term: Legal Entity
+    concept: LegalEntity
+    definition: Independently balancing corporate legal person maintaining a statutory general ledger in a single functional currency.
+    synonyms: [Company Code, Statutory Entity, Reporting Subsidiary]
+    status: curated
+  - term: Chart of Accounts Account
+    concept: GlAccount
+    definition: Numbered general ledger account classifying assets, liabilities, equity, revenues, and expenses for double-entry posting.
+    synonyms: [GL Account, General Ledger Account, CoA Account]
+    status: curated
+  - term: Journal Entry
+    concept: JournalEntry
+    definition: Balanced double-entry accounting header capturing financial transactions with audit-trail document numbering and period control.
+    synonyms: [Accounting Document, Ledger Voucher, Posting Header]
+    status: curated
+  - term: Accrual Entry
+    concept: AccrualEntry
+    definition: Period-end expense or revenue recognition journal entry carrying an explicit reversal fiscal period.
+    synonyms: [Accrual Posting, Deferral Voucher, Reversing Accrual]
+    status: curated
+  - term: Intercompany Elimination Entry
+    concept: IntercompanyEntry
+    definition: Cross-entity journal entry posted against an affiliated corporate counterparty to eliminate internal group balances.
+    synonyms: [IC Journal, Consolidation Elimination, Affiliate Posting]
+    status: curated
+  - term: Cost Center
+    concept: CostCenter
+    definition: Departmental responsibility unit collecting operating expenses and allocating shared overhead to profit centers.
+    synonyms: [Departmental Cost Unit, Expense Center]
+    status: curated
+  - term: Profit Center
+    concept: ProfitCenter
+    definition: Internal management unit evaluated on gross margin, contribution margin, and operating profit.
+    synonyms: [Business Unit P&L, Margin Responsibility Center]
+    status: curated
+  - term: Gross Margin
+    concept: ProfitabilityReport
+    relationship: gross_margin
+    definition: Net revenue (gross revenue minus sales deductions) less direct cost of goods sold prior to selling and overhead costs.
+    synonyms: [Gross Profit, Product Margin]
+    status: curated
+  - term: Contribution Margin
+    concept: ProfitabilityReport
+    relationship: contribution_margin
+    definition: Gross margin minus variable selling, fulfillment, and commission expenses available to cover fixed overhead.
+    synonyms: [Contribution Margin I, Variable Margin, Deckungsbeitrag]
+    status: curated
+  - term: Operating EBIT
+    concept: ProfitabilityReport
+    relationship: operating_ebit
+    definition: Operating earnings before interest and taxes after absorbing allocated shared-service fixed overhead.
+    synonyms: [Operating Profit, Management EBIT, Operating Income]
+    status: curated
+  - term: Cost Center Budget Envelope
+    concept: CostCenterBudget
+    definition: Authorized periodic cost center spending limit tracked against posted actuals and open purchase commitments.
+    synonyms: [Cost Center Variance Baseline, Departmental Budget]
+    status: curated

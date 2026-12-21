@@ -1,0 +1,56 @@
+registry_id: property.derivations.lease
+version: 0.6.0
+status: descriptive_non_executable
+description: >-
+  Portable catalog of reusable lease-domain semantic derivations. Formulas are
+  descriptive business definitions, NOT executable SQL expressions.
+derivations:
+  - id: property.lease.drv.billable_quantity_from_discount
+    name: Billable Quantity After a Contractual Quantity Discount
+    source_method_refs: [DRV-BILLABLE-QUANTITY]
+    portability: conditional_contractual
+    output:
+      concept: property.lease.lease_resource
+      relationship: billable_quantity
+      value_type_or_entity: property.core.quantity
+    inputs:
+      - concept: property.lease.lease_resource
+        relationship: agreed_quantity
+        role: agreed_quantity
+      - concept: property.lease.lease_resource
+        relationship: discount_percentage
+        role: quantity_discount_percent
+    formula_description: >-
+      billable_quantity.value = agreed_quantity.value * (1 - discount_percentage / 100)
+    unit_and_scale_rules:
+      - Output quantity_uom equals agreed_quantity.unit without unit conversion.
+      - property.core.percentage uses parts per hundred. Divide by 100 to obtain the discounted fraction.
+    conditions_and_guards:
+      - Apply only when billable_quantity is not explicitly stated in the executed lease documents.
+      - Both inputs must be stated for the same resource. The discount must apply to quantity, not price, and be between 0 and 100 inclusive.
+  - id: property.lease.drv.periodic_rent_from_unit_rate
+    name: Periodic Contracted Rent from a Unit Rate
+    source_method_refs: [DRV-PERIODIC-RENT]
+    portability: portable_arithmetic
+    output:
+      concept: property.lease.rent
+      relationship: periodic_amount
+      value_type_or_entity: property.core.periodic_monetary_amount
+    inputs:
+      - concept: property.lease.rent
+        relationship: rate_basis_method
+        role: quantification_basis
+      - concept: property.lease.rent
+        relationship: rate
+        role: unit_rate
+      - concept: property.lease.lease_resource
+        relationship: billable_quantity
+        role: billing_quantity
+    formula_description: >-
+      When rate_basis_method is PER_UNIT: periodic_amount.value = rate.value * billable_quantity.value.
+    unit_and_scale_rules:
+      - rate.quantity_uom must equal billable_quantity.unit.
+      - Output currency and period are inherited verbatim from input rate; never infer currency or period.
+    conditions_and_guards:
+      - Use only the quantity of the resource covered by this rate for the same period.
+      - Never overwrite a stated periodic_amount or apply this formula to a LUMP_SUM.

@@ -1,0 +1,122 @@
+version: "0.3.0.dev0"
+name: finance_reporting_mapping
+description: >-
+  Binds the finance_reporting domain ontology to STATEMENT_LINES, GL_ACCOUNTS, and
+  PROFITABILITY_FACTS datasets, populating financial statement rollups, compound
+  ProfitabilityReport margin waterfalls, and external audit sign-off flags.
+ontology_ref:
+  name: finance_reporting
+  iri: ../reporting/reporting.ontology.yaml
+semantic_model_ref:
+  name: finance_controlling_sm
+  iri: ../finance_controlling.semantic_model.yaml
+concept_mappings:
+  - concept: FinancialStatementLine
+    object_mappings:
+      - referent_mappings:
+          - relationship: line_code
+            expression: STATEMENT_LINES.line_code
+    link_mappings:
+      - object_mapping:
+          referent_mappings:
+            - relationship: line_code
+              expression: STATEMENT_LINES.line_code
+        children:
+          - relationship: line_label
+            object_mapping:
+              concept: String
+              expression: STATEMENT_LINES.line_label
+          - relationship: statement_type
+            object_mapping:
+              concept: StatementTypeCode
+              expression: STATEMENT_LINES.statement_type
+      - object_mapping:
+          referent_mappings:
+            - relationship: line_code
+              expression: GL_ACCOUNTS.statement_line_code
+        children:
+          - relationship: maps_gl_account
+            object_mapping:
+              concept: GlAccount
+              referent_mappings:
+                - relationship: account_number
+                  expression: GL_ACCOUNTS.account_number
+
+  - concept: ProfitabilityReport
+    object_mappings:
+      - referent_mappings:
+          - relationship: profit_center
+            referent_mappings:
+              - relationship: profit_center_code
+                expression: PROFITABILITY_FACTS.profit_center_code
+          - relationship: fiscal_period
+            referent_mappings:
+              - relationship: period_code
+                expression: PROFITABILITY_FACTS.period_code
+    link_mappings:
+      - relationship: audited
+        object_mapping:
+          referent_mappings:
+            - relationship: profit_center
+              referent_mappings:
+                - relationship: profit_center_code
+                  expression: PROFITABILITY_FACTS.profit_center_code WHERE ( PROFITABILITY_FACTS.is_audited == TRUE )
+            - relationship: fiscal_period
+              referent_mappings:
+                - relationship: period_code
+                  expression: PROFITABILITY_FACTS.period_code WHERE ( PROFITABILITY_FACTS.is_audited == TRUE )
+      - object_mapping:
+          referent_mappings:
+            - relationship: profit_center
+              referent_mappings:
+                - relationship: profit_center_code
+                  expression: PROFITABILITY_FACTS.profit_center_code
+            - relationship: fiscal_period
+              referent_mappings:
+                - relationship: period_code
+                  expression: PROFITABILITY_FACTS.period_code
+        children:
+          - relationship: reporting_currency
+            object_mapping:
+              concept: CurrencyCode
+              expression: PROFITABILITY_FACTS.reporting_currency
+          - relationship: gross_revenue
+            object_mapping:
+              concept: PostingAmount
+              expression: PROFITABILITY_FACTS.gross_revenue
+          - relationship: sales_deductions
+            object_mapping:
+              concept: PostingAmount
+              expression: PROFITABILITY_FACTS.sales_deductions
+          - relationship: direct_cogs
+            object_mapping:
+              concept: PostingAmount
+              expression: PROFITABILITY_FACTS.direct_cogs
+          - relationship: gross_margin
+            object_mapping:
+              concept: PostingAmount
+              expression: PROFITABILITY_FACTS.gross_margin
+          - relationship: variable_selling_expense
+            object_mapping:
+              concept: PostingAmount
+              expression: PROFITABILITY_FACTS.variable_selling_expense
+          - relationship: contribution_margin
+            object_mapping:
+              concept: PostingAmount
+              expression: PROFITABILITY_FACTS.contribution_margin
+          - relationship: allocated_fixed_overhead
+            object_mapping:
+              concept: PostingAmount
+              expression: PROFITABILITY_FACTS.allocated_fixed_overhead
+          - relationship: operating_ebit
+            object_mapping:
+              concept: PostingAmount
+              expression: PROFITABILITY_FACTS.operating_ebit
+          - relationship: gross_margin_pct
+            object_mapping:
+              concept: MarginPercentage
+              expression: PROFITABILITY_FACTS.gross_margin_pct
+          - relationship: operating_margin_pct
+            object_mapping:
+              concept: MarginPercentage
+              expression: PROFITABILITY_FACTS.operating_margin_pct

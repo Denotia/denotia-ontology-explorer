@@ -1,0 +1,199 @@
+version: "0.3.0.dev0"
+name: finance_controlling_mapping
+description: >-
+  Binds the finance_controlling domain ontology to finance_controlling_sm datasets,
+  including compound CostCenterBudget and JournalLineCostAssignment identifiers,
+  unary over_budget and variable_cost flags, and ternary overhead allocations at depth 3.
+ontology_ref:
+  name: finance_controlling
+  iri: ../controlling/controlling.ontology.yaml
+semantic_model_ref:
+  name: finance_controlling_sm
+  iri: ../finance_controlling.semantic_model.yaml
+concept_mappings:
+  - concept: ProfitCenter
+    object_mappings:
+      - referent_mappings:
+          - relationship: profit_center_code
+            expression: PROFIT_CENTERS.profit_center_code
+    link_mappings:
+      - object_mapping:
+          referent_mappings:
+            - relationship: profit_center_code
+              expression: PROFIT_CENTERS.profit_center_code
+        children:
+          - relationship: profit_center_name
+            object_mapping:
+              concept: String
+              expression: PROFIT_CENTERS.profit_center_name
+          - relationship: legal_entity
+            object_mapping:
+              concept: LegalEntity
+              referent_mappings:
+                - relationship: company_code
+                  expression: PROFIT_CENTERS.company_code
+
+  - concept: CostCenter
+    object_mappings:
+      - referent_mappings:
+          - relationship: cost_center_code
+            expression: COST_CENTERS.cost_center_code
+    link_mappings:
+      - object_mapping:
+          referent_mappings:
+            - relationship: cost_center_code
+              expression: COST_CENTERS.cost_center_code
+        children:
+          - relationship: cost_center_name
+            object_mapping:
+              concept: String
+              expression: COST_CENTERS.cost_center_name
+          - relationship: legal_entity
+            object_mapping:
+              concept: LegalEntity
+              referent_mappings:
+                - relationship: company_code
+                  expression: COST_CENTERS.company_code
+          - relationship: profit_center
+            object_mapping:
+              concept: ProfitCenter
+              referent_mappings:
+                - relationship: profit_center_code
+                  expression: COST_CENTERS.profit_center_code
+      - object_mapping:
+          referent_mappings:
+            - relationship: cost_center_code
+              expression: OVERHEAD_ALLOCATIONS.cost_center_code
+        children:
+          - object_mapping:
+              concept: ProfitCenter
+              referent_mappings:
+                - relationship: profit_center_code
+                  expression: OVERHEAD_ALLOCATIONS.profit_center_code
+            children:
+              - relationship: allocates_overhead_to
+                object_mapping:
+                  concept: AllocationWeight
+                  expression: OVERHEAD_ALLOCATIONS.allocation_weight_pct
+
+  - concept: CostElement
+    object_mappings:
+      - referent_mappings:
+          - relationship: cost_element_code
+            expression: COST_ELEMENTS.cost_element_code
+    link_mappings:
+      - relationship: variable_cost
+        object_mapping:
+          referent_mappings:
+            - relationship: cost_element_code
+              expression: COST_ELEMENTS.cost_element_code WHERE ( COST_ELEMENTS.is_variable_cost == TRUE )
+      - object_mapping:
+          referent_mappings:
+            - relationship: cost_element_code
+              expression: COST_ELEMENTS.cost_element_code
+        children:
+          - relationship: cost_element_name
+            object_mapping:
+              concept: String
+              expression: COST_ELEMENTS.cost_element_name
+          - relationship: gl_account
+            object_mapping:
+              concept: GlAccount
+              referent_mappings:
+                - relationship: account_number
+                  expression: COST_ELEMENTS.account_number
+
+  - concept: CostCenterBudget
+    object_mappings:
+      - referent_mappings:
+          - relationship: cost_center
+            referent_mappings:
+              - relationship: cost_center_code
+                expression: COST_CENTER_BUDGETS.cost_center_code
+          - relationship: fiscal_period
+            referent_mappings:
+              - relationship: period_code
+                expression: COST_CENTER_BUDGETS.period_code
+    link_mappings:
+      - relationship: over_budget
+        object_mapping:
+          referent_mappings:
+            - relationship: cost_center
+              referent_mappings:
+                - relationship: cost_center_code
+                  expression: COST_CENTER_BUDGETS.cost_center_code WHERE ( COST_CENTER_BUDGETS.is_over_budget == TRUE )
+            - relationship: fiscal_period
+              referent_mappings:
+                - relationship: period_code
+                  expression: COST_CENTER_BUDGETS.period_code WHERE ( COST_CENTER_BUDGETS.is_over_budget == TRUE )
+      - object_mapping:
+          referent_mappings:
+            - relationship: cost_center
+              referent_mappings:
+                - relationship: cost_center_code
+                  expression: COST_CENTER_BUDGETS.cost_center_code
+            - relationship: fiscal_period
+              referent_mappings:
+                - relationship: period_code
+                  expression: COST_CENTER_BUDGETS.period_code
+        children:
+          - relationship: budget_scenario
+            object_mapping:
+              concept: BudgetScenarioCode
+              expression: COST_CENTER_BUDGETS.budget_scenario
+          - relationship: planned_amount
+            object_mapping:
+              concept: PostingAmount
+              expression: COST_CENTER_BUDGETS.planned_amount
+          - relationship: actual_amount
+            object_mapping:
+              concept: PostingAmount
+              expression: COST_CENTER_BUDGETS.actual_amount
+          - relationship: committed_amount
+            object_mapping:
+              concept: PostingAmount
+              expression: COST_CENTER_BUDGETS.committed_amount
+
+  - concept: JournalLineCostAssignment
+    object_mappings:
+      - referent_mappings:
+          - relationship: journal_line
+            referent_mappings:
+              - relationship: journal_entry
+                referent_mappings:
+                  - relationship: journal_number
+                    expression: GL_JOURNAL_LINES.journal_number
+              - relationship: line_number
+                expression: GL_JOURNAL_LINES.line_number
+          - relationship: cost_center
+            referent_mappings:
+              - relationship: cost_center_code
+                expression: GL_JOURNAL_LINES.cost_center_code
+    link_mappings:
+      - object_mapping:
+          referent_mappings:
+            - relationship: journal_line
+              referent_mappings:
+                - relationship: journal_entry
+                  referent_mappings:
+                    - relationship: journal_number
+                      expression: GL_JOURNAL_LINES.journal_number
+                - relationship: line_number
+                  expression: GL_JOURNAL_LINES.line_number
+            - relationship: cost_center
+              referent_mappings:
+                - relationship: cost_center_code
+                  expression: GL_JOURNAL_LINES.cost_center_code
+        children:
+          - relationship: profit_center
+            object_mapping:
+              concept: ProfitCenter
+              referent_mappings:
+                - relationship: profit_center_code
+                  expression: GL_JOURNAL_LINES.profit_center_code
+          - relationship: cost_element
+            object_mapping:
+              concept: CostElement
+              referent_mappings:
+                - relationship: cost_element_code
+                  expression: GL_JOURNAL_LINES.cost_element_code

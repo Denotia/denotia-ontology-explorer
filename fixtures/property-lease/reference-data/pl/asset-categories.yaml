@@ -1,0 +1,24 @@
+reference_data_id: property.reference.pl.asset_categories
+version: 0.1.0
+status: working_draft
+country_code: PL
+lists:
+  - id: categories
+    concept: property.asset.category
+    name_relationship: name
+    note: Illustrative Polish terms for asset categories.
+    values:
+      - {name: Narzędzia}
+      - {name: Urządzenia}
+  - id: subcategories
+    concept: property.asset.category
+    name_relationship: name
+    parent:
+      list: categories
+      relationship: name
+      resolution: unresolved
+    note: Never infer a parent category from a subcategory name alone.
+    values:
+      - {name: Przenośne, generic_name: true}
+      - {name: Pomiarowe}
+excluded_source_values: []
