@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://denotia.io/schemas/ontology-viewer/schemas/companion/business-vocabularies.schema.json",
+  "title": "Shared Business Vocabularies",
+  "type": "object",
+  "required": [
+    "vocabularies"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "vocabularies": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "targets",
+          "exhaustive",
+          "values"
+        ],
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "exhaustive": {
+            "type": "boolean"
+          },
+          "targets": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "concept"
+              ],
+              "additionalProperties": true,
+              "properties": {
+                "concept": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "relationship": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "values": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "value",
+                "definition"
+              ],
+              "additionalProperties": true,
+              "properties": {
+                "value": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "definition": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

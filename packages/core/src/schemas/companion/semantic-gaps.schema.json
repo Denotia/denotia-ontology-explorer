@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://denotia.io/schemas/ontology-viewer/schemas/companion/semantic-gaps.schema.json",
+  "title": "Semantic Gaps Inventory",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "gap_id",
+      "observed_meaning",
+      "reason",
+      "blocking"
+    ],
+    "additionalProperties": true,
+    "properties": {
+      "gap_id": {
+        "type": "string",
+        "minLength": 1
+      },
+      "use_case": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "source": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "source_field": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "observed_meaning": {
+        "type": "string",
+        "minLength": 1
+      },
+      "candidate_domain": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "candidate_concept": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "reason": {
+        "type": "string",
+        "minLength": 1
+      },
+      "blocking": {
+        "type": "boolean"
+      }
+    }
+  }
+}

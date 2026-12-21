@@ -1,0 +1,25 @@
+version: "1.0"
+viewpoints:
+  - id: lease-assets
+    label: Lease & Assets
+    focus: property.lease.lease
+    caption: >-
+      A lease gives the lessee the right to use an asset for an agreed term.
+      Contracted Rent is governed separately from the asset catalog.
+    include:
+      - property.lease.lease
+      - property.lease.lease_resource
+      - property.lease.rent
+      - property.asset.asset
+      - property.asset.unit
+      - property.account.legal_entity
+  - id: parties-and-polish-registration
+    label: Parties & Statutory Registrations
+    focus: property.account.legal_entity
+    caption: >-
+      Legal Entities carry distinct statutory registration records (such as Polish NIP,
+      KRS, and REGON) without collapsing schemes into a single registration number.
+    include:
+      - property.account.legal_entity
+      - property.account.legal_entity_registration
+      - property.lease.lease

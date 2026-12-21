@@ -1,0 +1,32 @@
+version: 0.2.0.dev0
+name: asset-catalog
+description: >-
+  Draft partial mapping of asset catalog rows to published entries.
+  No implementation semantic model exists yet, so semantic_model_ref is intentionally omitted.
+ontology_ref:
+  name: Asset
+  iri: ../../asset/asset.ontology.yaml
+concept_mappings:
+  - concept: property.asset.listing
+    object_mappings:
+      - referent_mappings:
+          - relationship: source
+            expression: ASSET_CATALOG.source_namespace
+          - relationship: source_listing_id
+            expression: ASSET_CATALOG.id
+    link_mappings:
+      - object_mapping:
+          referent_mappings:
+            - relationship: source
+              expression: ASSET_CATALOG.source_namespace
+            - relationship: source_listing_id
+              expression: ASSET_CATALOG.id
+        children:
+          - relationship: title
+            object_mapping:
+              concept: String
+              expression: ASSET_CATALOG.title
+          - relationship: published_on
+            object_mapping:
+              concept: Date
+              expression: ASSET_CATALOG.remote_create_date

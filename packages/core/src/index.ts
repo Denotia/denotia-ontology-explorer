@@ -1,0 +1,15 @@
+export * from "./types.js";
+export * from "./graph-lookup.js";
+export * from "./builtins.js";
+export * from "./parser.js";
+export * from "./import.js";
+export * from "./detect.js";
+export * from "./schemaRegistry.js";
+export * from "./canonicalizer.js";
+export * from "./projections.js";
+export * from "./search.js";
+export type { ComparisonEvidence } from "./comparison-evidence.js";
+export * from "./compare-concepts.js";
+export * from "./swimlanes.js";
+export * from "./semantic-diff.js";
+export * from "./companion-enrichment.js";

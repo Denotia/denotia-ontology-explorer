@@ -1,0 +1,37 @@
+registry_id: retail.standards.external
+version: "0.1.0"
+status: curated
+description: >-
+  Alignment of omnichannel retail, catalog identification, currency, and payment
+  settlement concepts to international external standards.
+standards:
+  - id: iso_4217
+    name: ISO 4217 Currency Codes
+    publisher: International Organization for Standardization (ISO)
+    identifier: urn:iso:std:iso:4217
+    alignment: asserted
+    applies_to:
+      - { concept: CurrencyCode }
+      - { concept: PriceList, relationship: currency }
+      - { concept: CustomerOrder, relationship: currency }
+    note: Three-letter alphabetic ISO 4217 code required on every monetary schedule and order header.
+
+  - id: gs1_gtin
+    name: GS1 Global Trade Item Number (GTIN)
+    publisher: GS1 AISBL
+    identifier: https://www.gs1.org/standards/id-keys/gtin
+    alignment: declared_by_definition
+    applies_to:
+      - { concept: GtinCode }
+      - { concept: Product, relationship: gtin }
+    note: Distinguishes globally registered barcode trade item numbers from internal warehouse SkuCode keys.
+
+  - id: pci_dss_v4_tokenization
+    name: PCI-DSS v4.0 Payment Account Tokenization
+    publisher: PCI Security Standards Council
+    identifier: https://www.pcisecuritystandards.org/standards/pci-dss/
+    alignment: asserted
+    applies_to:
+      - { concept: PaymentToken }
+      - { concept: PaymentTransaction, relationship: instrument_token }
+    note: Analytics and warehouse layers store only irreversible surrogate vault tokens, never raw PANs.

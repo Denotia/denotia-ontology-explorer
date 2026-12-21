@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://denotia.io/schemas/ontology-viewer/schemas/companion/country-profile.schema.json",
+  "title": "Country / Domain Knowledge Profile",
+  "type": "object",
+  "required": [
+    "profile_id",
+    "annotations"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "profile_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "country_code": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "annotations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "concept",
+          "local_definition"
+        ],
+        "additionalProperties": true,
+        "properties": {
+          "concept": {
+            "type": "string",
+            "minLength": 1
+          },
+          "relationship": {
+            "type": "string",
+            "minLength": 1
+          },
+          "local_definition": {
+            "type": "string",
+            "minLength": 1
+          },
+          "labels": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "local_terms": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "value_terms": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "vocabularies": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  }
+}

@@ -1,0 +1,50 @@
+version: "1.0"
+viewpoints:
+  - id: kyc-and-casa-accounts
+    label: KYC Onboarding & CASA Deposit Accounts
+    focus: BankAccount
+    caption: >-
+      Retail and commercial Banking Parties onboarded at a Bank Branch hold CASA
+      Current Accounts and Term Deposit Accounts (including M:N joint mandates and
+      PEP-derived High-Risk Parties), funding tokenized Payment Cards.
+    include:
+      - BankBranch
+      - BankingParty
+      - HighRiskParty
+      - BankAccount
+      - CurrentAccount
+      - TermDepositAccount
+      - PaymentCard
+
+  - id: payment-rails-and-aml
+    label: Payment Clearing Rails & AML Surveillance
+    focus: PaymentInstruction
+    caption: >-
+      Payment Instructions move funds between debtor and creditor Bank Accounts
+      across SEPA, SWIFT, ACH, and card rails, recording ternary watchlist
+      screenings, correspondent Cross-Border Wires, and compliance AML Alerts.
+    include:
+      - PaymentInstruction
+      - CrossBorderWire
+      - AmlAlert
+      - BankAccount
+      - BankingParty
+      - WatchlistCode
+      - SettlementTime
+
+  - id: lending-collateral-and-ifrs9
+    label: Credit Facilities, Collateral Pledges & IFRS 9 Risk
+    focus: CreditFacility
+    caption: >-
+      Credit Facilities and Residential Mortgages extended to Banking Parties are
+      mitigated by Collateral Assets via compound Collateral Pledges and ternary
+      LTV relationships, and provisioned under IFRS 9 Stage 1–3 ECL models.
+    include:
+      - CreditFacility
+      - ResidentialMortgage
+      - CollateralAsset
+      - CollateralPledge
+      - Ifrs9RiskProvision
+      - BankingParty
+      - BankAccount
+      - BankBranch

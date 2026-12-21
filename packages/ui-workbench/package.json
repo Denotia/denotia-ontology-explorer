@@ -1,0 +1,47 @@
+{
+  "name": "@denotia/ui-workbench",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.tsx",
+    "./companion-panel": "./src/companion-panel.tsx",
+    "./comparison-panel": "./src/comparison-panel.tsx",
+    "./styles/design-tokens.css": "./src/styles/design-tokens.css",
+    "./styles/workbench-shell.css": "./src/styles/workbench-shell.css",
+    "./styles/cytoscape-theme": "./src/styles/cytoscape-theme.ts"
+  },
+  "dependencies": {
+    "@denotia/converters-local": "*",
+    "@denotia/core": "*",
+    "cytoscape": "^3.35.0",
+    "elkjs": "^0.11.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-router": "^7.18.7"
+  },
+  "devDependencies": {
+    "@testing-library/react": "^16.3.3",
+    "jsdom": "^26.1.0"
+  },
+  "license": "Apache-2.0",
+  "author": "Denotia",
+  "homepage": "https://github.com/denotia/denotia-ontology-explorer",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/denotia/denotia-ontology-explorer.git"
+  },
+  "bugs": {
+    "url": "https://github.com/denotia/denotia-ontology-explorer/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "src",
+    "dist",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ]
+}

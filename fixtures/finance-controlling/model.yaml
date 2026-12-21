@@ -1,0 +1,26 @@
+model:
+  name: Corporate Finance, Ledger & Controlling
+  version: 0.1.0
+  ontology_format_version: 0.3.0.dev0
+  glossary: vocabularies/glossary.yaml
+  business_vocabularies: vocabularies/business-vocabularies.yaml
+  external_standards: standards/external-standards.yaml
+  derivations:
+    - id: finance_margins
+      file: derivations/finance-derivations.yaml
+  business_rules:
+    - id: finance_controls
+      file: rules/finance-business-rules.yaml
+  domains:
+    - id: ledger
+      namespace: finance.ledger
+      ontology: ledger/ledger.ontology.yaml
+      depends_on: []
+    - id: controlling
+      namespace: finance.controlling
+      ontology: controlling/controlling.ontology.yaml
+      depends_on: [ledger]
+    - id: reporting
+      namespace: finance.reporting
+      ontology: reporting/reporting.ontology.yaml
+      depends_on: [ledger, controlling]

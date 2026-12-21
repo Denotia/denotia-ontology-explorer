@@ -1,0 +1,61 @@
+version: "0.1.0"
+terms:
+  - term: CASA Account
+    concept: CurrentAccount
+    definition: Transactional current or demand deposit account supporting everyday payments, card settlement, and optional overdrafts.
+    synonyms: [Current Account, Demand Deposit Account, Checking Account]
+    status: curated
+  - term: IBAN
+    concept: IbanNumber
+    definition: International Bank Account Number standardized under ISO 13616 to uniquely identify customer deposit accounts across jurisdictions.
+    synonyms: [International Bank Account Number]
+    status: curated
+  - term: Politically Exposed Person
+    concept: HighRiskParty
+    definition: Onboarded banking party flagged for prominent public function or close association, triggering mandatory Enhanced Due Diligence.
+    synonyms: [PEP, EDD High-Risk Customer]
+    status: curated
+  - term: Banking Party
+    concept: BankingParty
+    definition: Natural person or commercial legal entity onboarded with verified KYC identity and AML risk classification.
+    synonyms: [Customer, Counterparty, Obligor]
+    status: curated
+  - term: Correspondent Wire
+    concept: CrossBorderWire
+    definition: Cross-border payment instruction routed via an intermediary correspondent bank SWIFT BIC.
+    synonyms: [International Wire Transfer, SWIFT Cross-Border Payment]
+    status: curated
+  - term: AML Alert
+    concept: AmlAlert
+    definition: Compliance case triggered by sanctions watchlist screening or behavioral anti-money-laundering surveillance.
+    synonyms: [Sanctions Hit Alert, Financial Crime Alert]
+    status: curated
+  - term: Credit Facility
+    concept: CreditFacility
+    definition: Committed retail loan, residential mortgage, or commercial credit line extended to a verified borrower.
+    synonyms: [Loan Facility, Credit Line]
+    status: curated
+  - term: Non-Performing Loan
+    concept: CreditFacility
+    relationship: non_performing
+    definition: Credit exposure 90 or more days past due or assessed as unlikely to pay in full without collateral realization.
+    synonyms: [NPL, Non-Performing Exposure, Defaulted Facility]
+    status: curated
+  - term: Loan-to-Value Ratio
+    concept: CollateralPledge
+    relationship: ltv_ratio
+    definition: Ratio of outstanding or committed loan exposure to the independent appraised value of pledged collateral, expressed as a percentage.
+    synonyms: [LTV, Collateral LTV]
+    status: curated
+  - term: Expected Credit Loss
+    concept: Ifrs9RiskProvision
+    relationship: expected_credit_loss
+    definition: Probability-weighted IFRS 9 credit impairment allowance recognized over 12-month (Stage 1) or lifetime (Stages 2 and 3) horizons.
+    synonyms: [ECL, IFRS 9 Impairment Allowance]
+    status: curated
+  - term: Net Interest Income
+    concept: BankBranch
+    relationship: net_interest_income_ytd
+    definition: Core banking spread revenue equal to gross interest income on loans and credit facilities minus interest expense on customer deposits.
+    synonyms: [NII, Net Interest Spread]
+    status: curated

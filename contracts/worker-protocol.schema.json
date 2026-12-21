@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://denotia.io/schemas/ontology-viewer/contracts/worker-protocol.schema.json",
+  "title": "Workspace Worker Request",
+  "description": "Typed request/response message contract between the UI main thread and background Web Workers.",
+  "type": "object",
+  "$ref": "#/$defs/workerRequest",
+  "$defs": {
+    "fileInput": {
+      "oneOf": [
+        {"$ref":"#/$defs/textFile"},
+        {"type":"object","required":["relativePath","file"],"additionalProperties":false,"properties":{
+          "relativePath":{"type":"string","minLength":1},
+          "file":{"type":"object","description":"Structured-cloned browser File; the importer verifies its byte length and reads its ArrayBuffer."}
+        }},
+        {"type":"object","required":["relativePath","bytes"],"additionalProperties":false,"properties":{
+          "relativePath":{"type":"string","minLength":1}, "bytes":{"type":"object","description":"Structured-cloned ArrayBuffer or view."}
+        }},
+        {"type":"object","required":["name","size"],"properties":{"name":{"type":"string","minLength":1},"size":{"type":"integer","minimum":0}},"not":{"required":["text"]}}
+      ]
+    },
+    "textFile": {
+      "type": "object",
+      "required": [
+        "relativePath",
+        "name",
+        "text"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "relativePath": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "text": {
+          "type": "string"
+        }
+      }
+    },
+    "workerRequest": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["requestId", "type", "files"],
+          "additionalProperties": false,
+          "properties": {
+            "requestId": { "type": "string" },
+            "type": { "const": "IMPORT_WORKSPACE" },
+            "workspaceName": { "type": "string" },
+            "files": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "#/$defs/fileInput" }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["requestId", "type", "query"],
+          "additionalProperties": false,
+          "properties": {
+            "requestId": { "type": "string" },
+            "type": { "const": "SEARCH_WORKSPACE" },
+            "query": { "type": "string" },
+            "facets": {
+              "type": "object",
+              "properties": {
+                "domains": { "type": "array", "items": { "type": "string" } },
+                "layers": { "type": "array", "items": { "type": "string" } },
+                "kinds": { "type": "array", "items": { "type": "string" } },
+                "profileId": { "type": ["string", "null"] },
+                "profiles": { "type": "array", "items": { "type": "string" } },
+                "documentIds": { "type": "array", "items": { "type": "string" } },
+                "statuses": { "type": "array", "items": { "type": "string" } }
+              },
+              "additionalProperties": false
+            },
+            "limit": { "type": "integer", "minimum": 1, "maximum": 200, "default": 50 }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["requestId", "type", "viewType"],
+          "additionalProperties": false,
+          "properties": {
+            "requestId": { "type": "string" },
+            "type": { "const": "COMPUTE_PROJECTION" },
+            "viewType": {
+              "enum": [
+                "domain_map",
+                "curated_viewpoint",
+                "concept_neighborhood",
+                "concept_overview",
+                "three_layer_mapping",
+                "derivation_lineage",
+                "business_lineage",
+                "concept_diff"
+              ]
+            },
+            "anchorNodeIds": { "type": "array", "items": { "type": "string" } },
+            "hops": { "type": "integer", "minimum": 1, "maximum": 10 },
+            "direction": { "enum": ["upstream", "downstream", "end_to_end"] },
+            "detailLevel": { "enum": ["business", "semantic_logical", "full_technical"] },
+            "includeValueTypeNodes": { "type": "boolean" },
+            "activeProfileId": { "type": ["string", "null"] }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["requestId", "type", "documentId"],
+          "additionalProperties": false,
+          "properties": {
+            "requestId": { "type": "string" },
+            "type": { "const": "GET_SOURCE_EXCERPT" },
+            "documentId": { "type": "string" },
+            "path": { "type": "string" },
+            "startLine": { "type": "integer", "minimum": 1 },
+            "endLine": { "type": "integer", "minimum": 1 },
+            "contextLines": { "type": "integer", "minimum": 0, "maximum": 100, "default": 15 }
+          }
+        }
+      ]
+    }
+  }
+}

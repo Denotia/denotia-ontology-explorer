@@ -1,0 +1,324 @@
+version: "0.3.0.dev0"
+name: finance_ledger
+description: >-
+  Core General Ledger ontology covering legal entities, fiscal periods, chart of
+  accounts hierarchies, double-entry journal headers and lines, accrual reversals,
+  subledger payables/receivables postings, and intercompany settlements.
+requires:
+  - "COUNT[LegalEntity] > 0"
+  - "COUNT[GlAccount] > 0"
+ontology:
+  - concept: CompanyCode
+    type: ValueType
+    description: "Four-to-six character legal entity company code in the enterprise ERP ledger."
+    extends: [String]
+    requires:
+      - "LENGTH(CompanyCode) <= 6"
+
+  - concept: AccountNumber
+    type: ValueType
+    description: "Canonical chart-of-accounts general ledger account code."
+    extends: [String]
+    requires:
+      - "LENGTH(AccountNumber) <= 10"
+
+  - concept: AccountCategoryCode
+    type: ValueType
+    description: "Primary accounting classification code (ASSET, LIABILITY, EQUITY, REVENUE, EXPENSE)."
+    extends: [String]
+
+  - concept: FiscalPeriodCode
+    type: ValueType
+    description: "Accounting period identifier formatted as YYYY-PP (for example 2026-03)."
+    extends: [String]
+
+  - concept: JournalNumber
+    type: ValueType
+    description: "Unique accounting document number assigned upon journal posting."
+    extends: [String]
+
+  - concept: JournalLineNumber
+    type: ValueType
+    description: "1-based sequential line item number within a journal entry."
+    extends: [Integer]
+    requires:
+      - "JournalLineNumber >= 1"
+
+  - concept: CurrencyCode
+    type: ValueType
+    description: "Three-letter ISO 4217 currency code."
+    extends: [String]
+    requires:
+      - "LENGTH(CurrencyCode) == 3"
+
+  - concept: PostingAmount
+    type: ValueType
+    description: "Exact base-10 monetary amount recorded on a ledger posting, settlement, budget, or margin line."
+    extends: [Decimal]
+
+  - concept: ExchangeRate
+    type: ValueType
+    description: "Strictly positive conversion multiplier from transaction currency to functional currency."
+    extends: [Decimal]
+    requires:
+      - "ExchangeRate > 0"
+
+  - concept: TransactionTypeCode
+    type: ValueType
+    description: "Business transaction classification code governing posting workflow and subledger origin."
+    extends: [String]
+
+  - concept: PostingDate
+    type: ValueType
+    description: "Calendar date on which an accounting fact takes effect or a period boundary falls."
+    extends: [Date]
+
+  - concept: CounterpartyCode
+    type: ValueType
+    description: "External customer or vendor subledger account identifier."
+    extends: [String]
+
+  - concept: LegalEntity
+    type: EntityType
+    description: "Independently balancing corporate legal entity maintaining its own statutory general ledger."
+    identify_by: [company_code]
+    relationships:
+      - name: company_code
+        description: "Primary company code key."
+        roles:
+          - concept: CompanyCode
+        multiplicity: OneToOne
+        verbalizes:
+          - "{LegalEntity} is identified by {CompanyCode}"
+          - "{CompanyCode} identifies {LegalEntity}"
+      - name: entity_name
+        description: "Registered statutory name of the corporate entity."
+        roles:
+          - concept: String
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{LegalEntity} has registered name {String}"
+      - name: functional_currency
+        description: "IAS 21 functional currency of the legal entity's primary economic environment."
+        roles:
+          - concept: CurrencyCode
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{LegalEntity} reports in functional currency {CurrencyCode}"
+      - name: settles_intercompany_with
+        description: "Ternary intercompany settlement obligation linking two legal entities with a settled monetary balance."
+        roles:
+          - concept: LegalEntity
+            name: counterparty_entity
+          - concept: PostingAmount
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{LegalEntity} settles intercompany balance of {PostingAmount} with {LegalEntity:counterparty_entity}"
+
+  - concept: FiscalPeriod
+    type: EntityType
+    description: "Discrete monthly or adjustment fiscal accounting period controlling posting eligibility."
+    identify_by: [period_code]
+    relationships:
+      - name: period_code
+        roles:
+          - concept: FiscalPeriodCode
+        multiplicity: OneToOne
+        verbalizes:
+          - "{FiscalPeriod} is identified by {FiscalPeriodCode}"
+      - name: start_date
+        roles:
+          - concept: PostingDate
+        multiplicity: ManyToOne
+        requires:
+          - "FiscalPeriod.start_date <= FiscalPeriod.end_date"
+        verbalizes:
+          - "{FiscalPeriod} opens on {PostingDate}"
+      - name: end_date
+        roles:
+          - concept: PostingDate
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{FiscalPeriod} closes on {PostingDate}"
+      - name: period_closed
+        description: "Unary lock flag indicating hard close has completed and new postings are prohibited."
+        verbalizes:
+          - "{FiscalPeriod} is closed for posting"
+
+  - concept: GlAccount
+    type: EntityType
+    description: "Chart of Accounts general ledger account classifying assets, liabilities, equity, revenues, and expenses."
+    identify_by: [account_number]
+    relationships:
+      - name: account_number
+        roles:
+          - concept: AccountNumber
+        multiplicity: OneToOne
+        verbalizes:
+          - "{GlAccount} is identified by {AccountNumber}"
+      - name: account_name
+        roles:
+          - concept: String
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{GlAccount} is titled {String}"
+      - name: account_category
+        roles:
+          - concept: AccountCategoryCode
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{GlAccount} belongs to account category {AccountCategoryCode}"
+      - name: parent_account
+        description: "Optional rollup parent within the hierarchical Chart of Accounts."
+        roles:
+          - concept: GlAccount
+            name: parent_gl_account
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{GlAccount} rolls up to parent account {GlAccount:parent_gl_account}"
+      - name: reconciliation_account
+        description: "Unary flag marking accounts tied directly to AP/AR or fixed-asset subledgers."
+        verbalizes:
+          - "{GlAccount} is a subledger reconciliation account"
+
+  - concept: JournalEntry
+    type: EntityType
+    description: >-
+      Balanced double-entry accounting header recording AP invoices, AR receipts,
+      accruals, intercompany eliminations, FX revaluations, or depreciation runs.
+    identify_by: [journal_number]
+    relationships:
+      - name: journal_number
+        roles:
+          - concept: JournalNumber
+        multiplicity: OneToOne
+        verbalizes:
+          - "{JournalEntry} is identified by {JournalNumber}"
+      - name: legal_entity
+        roles:
+          - concept: LegalEntity
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{JournalEntry} is posted in {LegalEntity}"
+      - name: fiscal_period
+        roles:
+          - concept: FiscalPeriod
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{JournalEntry} posts into {FiscalPeriod}"
+      - name: posting_date
+        roles:
+          - concept: PostingDate
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{JournalEntry} is effective on {PostingDate}"
+      - name: transaction_type
+        roles:
+          - concept: TransactionTypeCode
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{JournalEntry} has transaction type {TransactionTypeCode}"
+      - name: transaction_currency
+        roles:
+          - concept: CurrencyCode
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{JournalEntry} is denominated in {CurrencyCode}"
+      - name: exchange_rate
+        roles:
+          - concept: ExchangeRate
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{JournalEntry} translates at {ExchangeRate}"
+      - name: counterparty_code
+        description: "Optional customer or vendor subledger counterparty."
+        roles:
+          - concept: CounterpartyCode
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{JournalEntry} references counterparty {CounterpartyCode}"
+      - name: reversal_period
+        description: "Scheduled subsequent fiscal period for automatic accrual reversal."
+        roles:
+          - concept: FiscalPeriod
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{JournalEntry} schedules accrual reversal in {FiscalPeriod}"
+      - name: counterparty_company
+        description: "Affiliated group legal entity for intercompany postings and eliminations."
+        roles:
+          - concept: LegalEntity
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{JournalEntry} eliminates against intercompany partner {LegalEntity}"
+      - name: reversed
+        description: "Unary flag indicating this journal entry was offset by a reversal document."
+        verbalizes:
+          - "{JournalEntry} has been reversed"
+
+  - concept: AccrualEntry
+    type: EntityType
+    description: "Period-end accrual or deferral journal entry carrying a scheduled reversal fiscal period."
+    extends: [JournalEntry]
+    identify_by: [journal_number]
+    derived_by:
+      - "EXISTS ( JournalEntry.reversal_period )"
+
+  - concept: IntercompanyEntry
+    type: EntityType
+    description: "Cross-entity journal entry posted against an affiliated group counterparty company."
+    extends: [JournalEntry]
+    identify_by: [journal_number]
+    derived_by:
+      - "EXISTS ( JournalEntry.counterparty_company )"
+
+  - concept: PayablesReceivablesEntry
+    type: EntityType
+    description: "Subledger-originated customer receivable or vendor payable journal entry."
+    extends: [JournalEntry]
+    identify_by: [journal_number]
+    derived_by:
+      - "EXISTS ( JournalEntry.counterparty_code )"
+
+  - concept: JournalLine
+    type: EntityType
+    description: "Individual debit or credit posting line within a JournalEntry."
+    identify_by: [journal_entry, line_number]
+    relationships:
+      - name: journal_entry
+        roles:
+          - concept: JournalEntry
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{JournalLine} belongs to {JournalEntry}"
+          - "{JournalEntry} contains {JournalLine}"
+      - name: line_number
+        roles:
+          - concept: JournalLineNumber
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{JournalLine} has sequence {JournalLineNumber}"
+      - name: gl_account
+        roles:
+          - concept: GlAccount
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{JournalLine} posts to {GlAccount}"
+      - name: debit_amount
+        roles:
+          - concept: PostingAmount
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{JournalLine} records debit of {PostingAmount}"
+      - name: credit_amount
+        roles:
+          - concept: PostingAmount
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{JournalLine} records credit of {PostingAmount}"
+      - name: local_currency_amount
+        roles:
+          - concept: PostingAmount
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{JournalLine} translates to local amount {PostingAmount}"

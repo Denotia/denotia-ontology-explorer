@@ -1,0 +1,154 @@
+version: "0.3.0.dev0"
+name: retail_web_tracking_mapping
+description: >-
+  Maps the retail_web_tracking ontology (customers, web sessions, ternary product
+  interaction timestamps, clickstream events, and shopping carts) onto retail_ecommerce_sm.
+ontology_ref:
+  name: retail_web_tracking
+  iri: ../web-tracking/web-tracking.ontology.yaml
+semantic_model_ref:
+  name: retail_ecommerce_sm
+  iri: ../retail_ecommerce.semantic_model.yaml
+concept_mappings:
+  - concept: Customer
+    object_mappings:
+      - referent_mappings:
+          - relationship: customer_id
+            expression: CUSTOMERS.customer_id
+    link_mappings:
+      - object_mapping:
+          referent_mappings:
+            - relationship: customer_id
+              expression: CUSTOMERS.customer_id
+        children:
+          - relationship: email
+            object_mapping:
+              concept: EmailAddress
+              expression: CUSTOMERS.email
+          - relationship: segment
+            object_mapping:
+              concept: CustomerSegment
+              expression: CUSTOMERS.segment
+          - relationship: country
+            object_mapping:
+              concept: CountryIsoCode
+              expression: CUSTOMERS.country_code
+          - relationship: loyalty_tier
+            object_mapping:
+              concept: LoyaltyTierCode
+              expression: CUSTOMERS.loyalty_tier
+
+  - concept: WebSession
+    object_mappings:
+      - referent_mappings:
+          - relationship: session_id
+            expression: WEB_SESSIONS.session_id
+    link_mappings:
+      - object_mapping:
+          referent_mappings:
+            - relationship: session_id
+              expression: "WEB_SESSIONS.session_id WHERE ( WEB_SESSIONS.is_bounced == TRUE )"
+        relationship: bounced
+      - object_mapping:
+          referent_mappings:
+            - relationship: session_id
+              expression: WEB_SESSIONS.session_id
+        children:
+          - relationship: customer
+            object_mapping:
+              concept: Customer
+              referent_mappings:
+                - relationship: customer_id
+                  expression: WEB_SESSIONS.customer_id
+          - relationship: traffic_channel
+            object_mapping:
+              concept: TrafficChannel
+              expression: WEB_SESSIONS.traffic_channel
+          - relationship: utm_campaign
+            object_mapping:
+              concept: UtmCampaign
+              expression: WEB_SESSIONS.utm_campaign
+          - relationship: started_at
+            object_mapping:
+              concept: EventTimestamp
+              expression: WEB_SESSIONS.started_at
+      - object_mapping:
+          referent_mappings:
+            - relationship: session_id
+              expression: WEB_EVENTS.session_id
+        children:
+          - object_mapping:
+              concept: Product
+              referent_mappings:
+                - relationship: sku
+                  expression: WEB_EVENTS.sku
+            children:
+              - relationship: interacts_with_product_at
+                object_mapping:
+                  concept: EventTimestamp
+                  expression: WEB_EVENTS.occurred_at
+
+  - concept: TrackingEvent
+    object_mappings:
+      - referent_mappings:
+          - relationship: event_id
+            expression: WEB_EVENTS.event_id
+    link_mappings:
+      - object_mapping:
+          referent_mappings:
+            - relationship: event_id
+              expression: WEB_EVENTS.event_id
+        children:
+          - relationship: session
+            object_mapping:
+              concept: WebSession
+              referent_mappings:
+                - relationship: session_id
+                  expression: WEB_EVENTS.session_id
+          - relationship: product
+            object_mapping:
+              concept: Product
+              referent_mappings:
+                - relationship: sku
+                  expression: WEB_EVENTS.sku
+          - relationship: event_type
+            object_mapping:
+              concept: EventTypeCode
+              expression: WEB_EVENTS.event_type
+          - relationship: page_url
+            object_mapping:
+              concept: PageUrl
+              expression: WEB_EVENTS.page_url
+          - relationship: occurred_at
+            object_mapping:
+              concept: EventTimestamp
+              expression: WEB_EVENTS.occurred_at
+
+  - concept: ShoppingCart
+    object_mappings:
+      - referent_mappings:
+          - relationship: cart_id
+            expression: SHOPPING_CARTS.cart_id
+    link_mappings:
+      - object_mapping:
+          referent_mappings:
+            - relationship: cart_id
+              expression: "SHOPPING_CARTS.cart_id WHERE ( SHOPPING_CARTS.is_abandoned == TRUE )"
+        relationship: abandoned
+      - object_mapping:
+          referent_mappings:
+            - relationship: cart_id
+              expression: SHOPPING_CARTS.cart_id
+        children:
+          - relationship: session
+            object_mapping:
+              concept: WebSession
+              referent_mappings:
+                - relationship: session_id
+                  expression: SHOPPING_CARTS.session_id
+          - relationship: contains_product
+            object_mapping:
+              concept: Product
+              referent_mappings:
+                - relationship: sku
+                  expression: SHOPPING_CARTS.sku

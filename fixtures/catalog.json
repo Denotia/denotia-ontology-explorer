@@ -1,0 +1,141 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "id": "ossie-flights",
+      "title": "Apache Ossie Flights (3-Layer Trio)",
+      "kind": "ossie-core",
+      "directory": "fixtures/ossie-flights",
+      "summary": "Official Apache Ossie 0.3.0.dev0 ontology, logical semantic model, and standalone mapping demonstrating unary, binary, and ternary relationships plus derived_by delays.",
+      "expectedStats": {
+        "documents": 3,
+        "nodes": 230,
+        "edges": 461,
+        "errors": 0,
+        "warnings": 0
+      },
+      "ossieVersionsDetected": [
+        "0.3.0.dev0"
+      ]
+    },
+    {
+      "id": "ossie-sap-bp",
+      "title": "Apache Ossie SAP Business Partner",
+      "kind": "ossie-core",
+      "directory": "fixtures/ossie-sap-bp",
+      "summary": "Compound 4-part entity identity, DDIC value-type requires constraints, derived Customer subtype, and nested referent mappings.",
+      "expectedStats": {
+        "documents": 3,
+        "nodes": 58,
+        "edges": 104,
+        "errors": 0,
+        "warnings": 0
+      },
+      "ossieVersionsDetected": [
+        "0.3.0.dev0"
+      ]
+    },
+    {
+      "id": "ossie-foaf",
+      "title": "FOAF OWL/RDF Import (Prefixes & Annotations)",
+      "kind": "ossie-core",
+      "directory": "fixtures/ossie-foaf",
+      "summary": "Demonstrates QName prefixes, expanded IRIs, and lossless round-tripping of RDF/OWL annotations.",
+      "expectedStats": {
+        "documents": 1,
+        "nodes": 12,
+        "edges": 7,
+        "errors": 0,
+        "warnings": 0
+      },
+      "ossieVersionsDetected": [
+        "0.3.0.dev0"
+      ]
+    },
+    {
+      "id": "ossie-embedded",
+      "title": "Embedded Mapping & Ternary Role Disambiguation",
+      "kind": "ossie-core",
+      "directory": "fixtures/ossie-embedded",
+      "summary": "Demonstrates deprecated embedded ontology_mappings and Store.ships_to_in_days ternary role disambiguation.",
+      "expectedStats": {
+        "documents": 1,
+        "nodes": 27,
+        "edges": 30,
+        "errors": 0,
+        "warnings": 0
+      },
+      "ossieVersionsDetected": [
+        "0.3.0.dev0"
+      ]
+    },
+    {
+      "id": "property-lease",
+      "title": "Property Lease",
+      "kind": "enterprise-companion",
+      "directory": "fixtures/property-lease",
+      "summary": "A fictional lease between a lessor and a lessee. Explore assets, contract terms, recurring payments, Polish terminology and rules for handling missing currency.",
+      "expectedStats": {
+        "documents": 17,
+        "nodes": 136,
+        "edges": 263,
+        "errors": 0,
+        "warnings": 5
+      },
+      "ossieVersionsDetected": [
+        "0.2.0.dev0"
+      ]
+    },
+    {
+      "id": "retail-ecommerce",
+      "title": "Omnichannel Retail & E-Commerce",
+      "kind": "enterprise-companion",
+      "directory": "fixtures/retail-ecommerce",
+      "summary": "Multi-domain 0.3.0.dev0 retail & e-commerce workspace covering clickstream web tracking, product catalog, tiered pricing & promotions, warehouse stock & transfers, orders, payments, refunds, and contribution margins.",
+      "expectedStats": {
+        "documents": 16,
+        "nodes": 513,
+        "edges": 960,
+        "errors": 0,
+        "warnings": 0
+      },
+      "ossieVersionsDetected": [
+        "0.3.0.dev0"
+      ]
+    },
+    {
+      "id": "finance-controlling",
+      "title": "Corporate Finance, Ledger & Controlling",
+      "kind": "enterprise-companion",
+      "directory": "fixtures/finance-controlling",
+      "summary": "Multi-domain 0.3.0.dev0 finance & controlling workspace covering general ledger accounts, AP/AR/accrual/intercompany journal transactions, cost & profit center allocations, budgets, and multi-step margin reporting.",
+      "expectedStats": {
+        "documents": 14,
+        "nodes": 397,
+        "edges": 742,
+        "errors": 0,
+        "warnings": 0
+      },
+      "ossieVersionsDetected": [
+        "0.3.0.dev0"
+      ]
+    },
+    {
+      "id": "banking",
+      "title": "Retail & Commercial Banking",
+      "kind": "enterprise-companion",
+      "directory": "fixtures/banking",
+      "summary": "Multi-domain 0.3.0.dev0 banking workspace covering KYC/PEP parties, CASA deposit & current accounts, cards, SEPA/SWIFT/ACH payment rails & AML screening, credit facilities, collateral pledges, and IFRS 9 risk provisions.",
+      "expectedStats": {
+        "documents": 14,
+        "nodes": 406,
+        "edges": 731,
+        "errors": 0,
+        "warnings": 0
+      },
+      "ossieVersionsDetected": [
+        "0.3.0.dev0"
+      ]
+    }
+  ]
+}

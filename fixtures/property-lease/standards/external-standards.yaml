@@ -1,0 +1,21 @@
+registry_id: property.standards.external
+version: 0.1.0
+status: working_draft
+description: Alignment between enterprise concepts and external standards or code lists.
+standards:
+  - id: iso_4217
+    name: ISO 4217 currency codes
+    publisher: ISO
+    identifier: urn:iso:std:iso:4217
+    alignment: asserted
+    applies_to:
+      - {concept: property.core.currency}
+    note: Currency is never inferred from an amount alone.
+  - id: iso_8601
+    name: ISO 8601 date and time representations
+    publisher: ISO
+    alignment: candidate
+    applies_to:
+      - {concept: property.lease.lease, relationship: start_date}
+      - {concept: property.lease.lease, relationship: end_date}
+    note: Review date serialization before asserting alignment.

@@ -1,0 +1,971 @@
+/**
+ * Denotia Ontology Explorer — `100dvh` Spatial Workbench Shell & Floating HUD Stylesheet
+ * Reference blueprint: `spec/08-ui-design-system-and-graph-workbench.md` & `adr/ADR-006-graph-first-spatial-workbench.md`
+ */
+
+/* 1. Outer Zero-Page-Scroll Shell (`UI-WP1`) */
+.ose-workbench-shell {
+  display: grid;
+  grid-template-rows: var(--ose-topbar-height) minmax(0, 1fr);
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--ose-bg-app);
+  color: var(--ose-text-primary);
+  font-family: var(--ose-font-sans);
+  font-size: var(--ose-text-base);
+  line-height: 1.45;
+}
+
+.ose-workbench-shell[data-embed="true"] {
+  width: 100%;
+  height: 100dvh;
+}
+
+.ose-topbar-actions a {
+  color: var(--ose-accent);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* 2. Compact 48px Top Header Bar */
+.ose-topbar {
+  grid-row: 1;
+  z-index: var(--ose-z-topbar);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  height: var(--ose-topbar-height);
+  padding: 0 0.875rem;
+  background: var(--ose-bg-surface);
+  border-bottom: 1px solid var(--ose-border-default);
+}
+
+.ose-topbar-group {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.ose-search-trigger-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: clamp(12rem, 26vw, 24rem);
+  height: 32px;
+  padding: 0 0.75rem;
+  border-radius: var(--ose-radius-pill);
+  border: 1px solid var(--ose-border-default);
+  background: var(--ose-bg-surface-subtle);
+  color: var(--ose-text-muted);
+  font-size: var(--ose-text-sm);
+  cursor: pointer;
+}
+
+.ose-search-trigger-pill:hover {
+  border-color: var(--ose-accent);
+  color: var(--ose-text-primary);
+}
+
+.ose-kbd {
+  margin-inline-start: auto;
+  padding: 0.1rem 0.35rem;
+  border-radius: var(--ose-radius-xs);
+  border: 1px solid var(--ose-border-default);
+  background: var(--ose-bg-surface);
+  font-family: var(--ose-font-mono);
+  font-size: 0.7rem;
+}
+
+/* 3. Workspace Body Grid (Left Activity Rail + Central Stage + ResizeDivider + Right Inspector) */
+.ose-workbench-body {
+  grid-row: 2;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* 4. Left Primary Sidebar / Collapsible Sectioned Menu */
+.ose-activity-rail {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 0.5rem;
+  width: var(--ose-current-rail, 256px);
+  background: var(--ose-bg-surface);
+  border-inline-end: 1px solid var(--ose-border-default);
+  padding: 0.5rem 0.625rem;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.ose-activity-rail[data-expanded="false"] {
+  width: 56px;
+  padding: 0.5rem 0.35rem;
+  align-items: center;
+}
+
+.ose-rail-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 28px;
+  padding: 0 0.25rem;
+}
+
+.ose-rail-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ose-text-muted);
+}
+
+.ose-rail-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: var(--ose-radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ose-text-secondary);
+}
+
+.ose-rail-toggle:hover {
+  background: var(--ose-bg-surface-hover);
+  color: var(--ose-text-primary);
+}
+
+.ose-rail-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  width: 100%;
+  padding-top: 0.35rem;
+  border-top: 1px solid var(--ose-border-subtle);
+}
+
+.ose-rail-footer {
+  margin-top: auto;
+}
+
+.ose-rail-section-title {
+  padding: 0 0.35rem 0.15rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ose-text-muted);
+}
+
+.ose-rail-field {
+  display: grid;
+  grid-template-columns: 4.4rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.1rem 0.25rem;
+}
+
+.ose-rail-field select {
+  width: 100%;
+  min-width: 0;
+  min-height: 28px;
+  padding: 0.18rem 0.45rem;
+  font-size: 0.8rem;
+  border-radius: var(--ose-radius-sm);
+  border: 1px solid var(--ose-border-default);
+  background: var(--ose-bg-surface-subtle);
+}
+
+.ose-rail-import-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin-top: 0.15rem;
+}
+
+.ose-rail-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: 100%;
+  min-height: 32px;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid transparent;
+  border-radius: var(--ose-radius-sm);
+  background: transparent;
+  color: var(--ose-text-secondary);
+  font-size: var(--ose-text-sm);
+  font-weight: 500;
+  text-align: start;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.ose-rail-btn .ose-icon {
+  flex: 0 0 auto;
+}
+
+.ose-rail-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ose-rail-badge {
+  margin-inline-start: auto;
+  padding: 0.05rem 0.42rem;
+  border-radius: var(--ose-radius-pill);
+  background: var(--ose-accent-soft);
+  color: var(--ose-accent);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.ose-rail-btn:hover {
+  background: var(--ose-bg-surface-hover);
+  color: var(--ose-text-primary);
+}
+
+.ose-rail-btn[aria-current="page"],
+.ose-rail-btn[aria-pressed="true"] {
+  background: var(--ose-accent-soft);
+  border-color: var(--ose-accent-border);
+  color: var(--ose-accent);
+  font-weight: 600;
+}
+
+.ose-activity-rail[data-expanded="false"] .ose-rail-title,
+.ose-activity-rail[data-expanded="false"] .ose-rail-section-title,
+.ose-activity-rail[data-expanded="false"] .ose-rail-field,
+.ose-activity-rail[data-expanded="false"] .ose-rail-label,
+.ose-activity-rail[data-expanded="false"] .ose-rail-badge {
+  display: none;
+}
+
+.ose-activity-rail[data-expanded="false"] .ose-rail-header,
+.ose-activity-rail[data-expanded="false"] .ose-rail-btn {
+  justify-content: center;
+  padding-inline: 0.35rem;
+}
+
+/* 5. Central Spatial Graph Stage (`UI-WP2` — 100% Height Dot-Grid Canvas) */
+.ose-stage-pane {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.ose-canvas-surface {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  background-color: var(--ose-canvas-bg);
+  background-image: radial-gradient(var(--ose-canvas-dot) 1.25px, transparent 1.25px);
+  background-size: 22px 22px;
+  overflow: hidden;
+}
+
+/* Split Mode (`view=split`): 55% Graph on top, 45% Synchronized Table below */
+.ose-stage-pane[data-view-mode="split"] .ose-canvas-surface {
+  flex: 0 0 55%;
+  border-bottom: 1px solid var(--ose-border-default);
+}
+
+.ose-stage-table-pane {
+  flex: 1 1 45%;
+  min-height: 0;
+  overflow: auto;
+  background: var(--ose-bg-surface);
+  padding: 0.75rem 1rem;
+}
+
+/* 6. Floating Glassmorphic HUD Overlays (`pointer-events: none` wrapper, `auto` on controls) */
+.ose-hud-layer {
+  position: absolute;
+  inset: 0;
+  z-index: var(--ose-z-hud);
+  pointer-events: none;
+}
+
+.ose-hud-bar {
+  pointer-events: auto;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.35rem 0.55rem;
+  border-radius: var(--ose-radius-md);
+  border: 1px solid var(--ose-hud-border);
+  background: var(--ose-hud-bg);
+  color: var(--ose-hud-fg);
+  box-shadow: var(--ose-shadow-hud);
+  backdrop-filter: blur(10px);
+  font-size: var(--ose-text-xs);
+}
+
+.ose-hud-top-left {
+  position: absolute;
+  top: 0.75rem;
+  inset-inline-start: 0.75rem;
+  max-width: min(52%, 34rem);
+}
+
+.ose-hud-top-right {
+  position: absolute;
+  top: 0.75rem;
+  inset-inline-end: 0.75rem;
+  max-width: min(46%, 32rem);
+}
+
+.ose-hud-bottom-left {
+  position: absolute;
+  bottom: 0.75rem;
+  inset-inline-start: 0.75rem;
+}
+
+.ose-hud-bottom-right {
+  position: absolute;
+  bottom: 0.75rem;
+  inset-inline-end: 0.75rem;
+  max-width: 17rem;
+}
+
+.ose-hud-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  min-height: 28px;
+  min-width: 28px;
+  padding: 0.2rem 0.5rem;
+  border-radius: var(--ose-radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ose-hud-fg);
+  font-size: var(--ose-text-xs);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.ose-hud-btn:hover {
+  background: var(--ose-hud-pill-hover);
+}
+
+.ose-hud-btn[aria-pressed="true"] {
+  background: var(--ose-hud-pill-active);
+  color: #ffffff;
+}
+
+/* 7. Contextual Floating Node Action Halo (`UI-WP3`) */
+.ose-node-halo {
+  position: absolute;
+  z-index: var(--ose-z-node-halo);
+  transform: translate(-50%, 8px);
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.4rem;
+  border-radius: var(--ose-radius-pill);
+  border: 1px solid var(--ose-hud-border);
+  background: var(--ose-hud-bg);
+  color: var(--ose-hud-fg);
+  box-shadow: var(--ose-shadow-hud);
+  white-space: nowrap;
+}
+
+/* 8. Interactive Legend Swatches (`Ontology-Playground` Bottom-Right Legend) */
+.ose-legend-list {
+  list-style: none;
+  margin: 0.35rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.22rem;
+}
+
+.ose-legend-heading {
+  margin-top: 0.25rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.ose-legend-swatch-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.ose-legend-swatch {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+}
+
+.ose-kind-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.1rem 0.48rem;
+  border-radius: var(--ose-radius-pill);
+  border: 1px solid var(--ose-border-default);
+  background: var(--ose-bg-surface-subtle);
+  color: var(--ose-text-primary);
+  font-size: var(--ose-text-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ose-kind-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+
+.ose-inspector-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+/* 9. Draggable ResizeDivider (`datacontract-editor` Split-Pane Pattern) */
+.ose-resize-divider {
+  width: var(--ose-splitter-size);
+  cursor: col-resize;
+  background: var(--ose-border-subtle);
+  border-inline: 1px solid var(--ose-border-default);
+  transition: background-color 120ms ease;
+}
+
+.ose-resize-divider:hover,
+.ose-resize-divider:focus-visible,
+.ose-resize-divider[data-dragging="true"] {
+  background: var(--ose-accent);
+}
+
+/* 10. Resizable Tabbed Right Inspector (`UI-WP5`) */
+.ose-inspector-pane {
+  display: flex;
+  flex-direction: column;
+  width: var(--ose-inspector-width, var(--ose-inspector-default));
+  min-width: var(--ose-inspector-min);
+  max-width: var(--ose-inspector-max);
+  height: 100%;
+  background: var(--ose-bg-surface);
+  overflow: hidden;
+}
+
+.ose-inspector-pane[data-collapsed="true"] {
+  display: none;
+}
+
+.ose-inspector-sticky-head {
+  flex: 0 0 auto;
+  padding: 0.75rem 1rem 0.5rem;
+  border-bottom: 1px solid var(--ose-border-subtle);
+  background: var(--ose-bg-surface);
+}
+
+.ose-inspector-tabs {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 0.15rem;
+  padding: 0 0.75rem;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--ose-border-default);
+  background: var(--ose-bg-surface-subtle);
+}
+
+.ose-inspector-tab {
+  flex: 0 0 auto;
+  padding: 0.5rem 0.65rem;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--ose-text-muted);
+  font-size: var(--ose-text-xs);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ose-inspector-tab[aria-selected="true"] {
+  color: var(--ose-accent);
+  border-bottom-color: var(--ose-accent);
+}
+
+.ose-inspector-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0.875rem 1rem;
+}
+
+/* 11. Layer Badges & Provenance Pills */
+.ose-layer-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: var(--ose-radius-pill);
+  font-size: var(--ose-text-xs);
+  font-weight: 600;
+  border: 1px solid currentColor;
+}
+
+.ose-layer-pill[data-layer="ontological"] {
+  color: var(--ose-layer-ontological-fg);
+  background: var(--ose-layer-ontological-bg);
+  border-color: var(--ose-layer-ontological-border);
+}
+
+.ose-layer-pill[data-layer="logical"] {
+  color: var(--ose-layer-logical-fg);
+  background: var(--ose-layer-logical-bg);
+  border-color: var(--ose-layer-logical-border);
+}
+
+.ose-layer-pill[data-layer="physical"] {
+  color: var(--ose-layer-physical-fg);
+  background: var(--ose-layer-physical-bg);
+  border-color: var(--ose-layer-physical-border);
+}
+
+.ose-layer-pill[data-layer="companion"] {
+  color: var(--ose-layer-companion-fg);
+  background: var(--ose-layer-companion-bg);
+  border-color: var(--ose-layer-companion-border);
+}
+
+/* 12. YAML Source Line-Highlight Viewer (`#L<n>`) */
+.ose-yaml-viewer {
+  margin: 0;
+  padding: 0.75rem 0;
+  border-radius: var(--ose-radius-sm);
+  background: var(--ose-bg-code);
+  color: var(--ose-fg-code);
+  font-family: var(--ose-font-mono);
+  font-size: var(--ose-text-xs);
+  overflow-x: auto;
+}
+
+.ose-yaml-line {
+  display: block;
+  padding: 0.05rem 0.75rem;
+}
+
+.ose-yaml-line[data-highlighted="true"] {
+  background: rgb(56 189 248 / 0.22);
+  border-inline-start: 3px solid #38bdf8;
+}
+
+/* 13. Full-Window Drag-and-Drop Overlay */
+.ose-drop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--ose-z-drop-overlay);
+  display: grid;
+  place-items: center;
+  background: rgb(15 23 42 / 0.72);
+  backdrop-filter: blur(4px);
+}
+
+.ose-drop-card {
+  padding: 2rem 2.5rem;
+  border-radius: var(--ose-radius-lg);
+  border: 2px dashed #38bdf8;
+  background: var(--ose-bg-surface);
+  color: var(--ose-text-primary);
+  box-shadow: var(--ose-shadow-modal);
+  text-align: center;
+}
+
+/* 14. Unified Modern Modal Popup System & First-Time User Guide */
+.ose-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--ose-z-modal);
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgb(15 23 42 / 0.62);
+  backdrop-filter: blur(6px);
+}
+
+.ose-modal-backdrop.is-dragging {
+  background: rgb(2 132 199 / 0.55);
+}
+
+.ose-modal-card,
+.ose-search-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  width: min(44rem, 94vw);
+  max-height: min(84dvh, 46rem);
+  padding: 0;
+  border: 1px solid var(--ose-border-default);
+  border-radius: 16px;
+  background: var(--ose-bg-surface);
+  color: var(--ose-text-primary);
+  box-shadow: var(--ose-shadow-modal);
+  overflow: hidden;
+  text-align: start;
+}
+
+.ose-search-dialog::backdrop {
+  background: rgb(15 23 42 / 0.62);
+  backdrop-filter: blur(6px);
+}
+
+.ose-modal-header {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.95rem 1.25rem;
+  border-bottom: 1px solid var(--ose-border-subtle);
+  background: var(--ose-bg-surface);
+}
+
+.ose-modal-header h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  letter-spacing: -0.015em;
+}
+
+.ose-modal-subtitle {
+  margin: 0.1rem 0 0;
+  font-size: 0.78rem;
+  color: var(--ose-text-muted);
+}
+
+.ose-modal-title-group {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.ose-modal-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--ose-accent-soft);
+  color: var(--ose-accent);
+  flex: 0 0 auto;
+}
+
+.ose-modal-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 8px;
+  border: 1px solid var(--ose-border-subtle);
+  background: var(--ose-bg-surface-subtle);
+  color: var(--ose-text-secondary);
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+
+.ose-modal-close:hover {
+  border-color: var(--ose-border-default);
+  background: var(--ose-bg-surface-hover);
+  color: var(--ose-text-primary);
+}
+
+.ose-modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 1.1rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.ose-modal-footer {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.75rem 1.25rem;
+  border-top: 1px solid var(--ose-border-subtle);
+  background: var(--ose-bg-surface-subtle);
+}
+
+.ose-modal-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.ose-modal-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.ose-btn-primary {
+  background: #0369a1;
+  border: 1px solid #0369a1;
+  color: #ffffff;
+  font-weight: 600;
+  border-radius: 8px;
+  padding: 0.42rem 0.85rem;
+}
+
+[data-theme="dark"] .ose-btn-primary {
+  background: #0369a1;
+  border-color: #38bdf8;
+  color: #ffffff;
+}
+
+.ose-btn-primary:hover:not(:disabled) {
+  background: var(--ose-accent-hover);
+}
+
+.ose-btn-secondary {
+  background: var(--ose-bg-surface);
+  border: 1px solid var(--ose-border-default);
+  color: var(--ose-text-primary);
+  font-weight: 500;
+  border-radius: 8px;
+  padding: 0.42rem 0.85rem;
+}
+
+.ose-btn-ghost {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--ose-text-secondary);
+  border-radius: 8px;
+  padding: 0.42rem 0.65rem;
+}
+
+.ose-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 30px;
+  padding: 0.2rem 0.6rem;
+  border-radius: 8px;
+  border: 1px solid var(--ose-border-default);
+  background: var(--ose-bg-surface-subtle);
+  color: var(--ose-text-primary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+.ose-back-link:hover {
+  border-color: var(--ose-accent);
+  color: var(--ose-accent);
+  background: var(--ose-accent-soft);
+}
+
+.ose-guide-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 30px;
+  padding: 0.2rem 0.6rem;
+  border-radius: 8px;
+  border: 1px solid var(--ose-border-default);
+  background: var(--ose-bg-surface-subtle);
+  color: var(--ose-text-primary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ose-mobile-menu-btn {
+  display: none;
+}
+
+/* First-Time User Guide Coachmark Card */
+.ose-tour-card {
+  position: fixed;
+  z-index: 80;
+  width: min(23rem, calc(100vw - 2rem));
+  padding: 1rem 1.1rem;
+  border-radius: 14px;
+  border: 1px solid var(--ose-accent-border);
+  background: var(--ose-bg-surface);
+  color: var(--ose-text-primary);
+  box-shadow: var(--ose-shadow-modal);
+  display: grid;
+  gap: 0.65rem;
+}
+
+.ose-tour-card,
+.ose-tour-card[data-placement="beside-rail"],
+.ose-tour-card[data-placement="center-stage"],
+.ose-tour-card[data-placement="below-topbar"],
+.ose-tour-card[data-placement="beside-inspector"] {
+  top: auto;
+  left: auto;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  transform: none;
+}
+
+.ose-workbench-shell[data-tour-focus="left-menu"] .ose-activity-rail,
+.ose-workbench-shell[data-tour-focus="import-controls"] .ose-rail-import-group,
+.ose-workbench-shell[data-tour-focus="global-search"] .ose-topbar-search,
+.ose-workbench-shell[data-tour-focus="right-inspector"] .ose-inspector-pane {
+  box-shadow: inset 0 0 0 2px var(--ose-accent-border);
+}
+
+.ose-tour-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+
+.ose-tour-icon-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--ose-accent-soft);
+  color: var(--ose-accent);
+  flex: 0 0 auto;
+}
+
+.ose-tour-meta {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ose-tour-step-count {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ose-accent);
+}
+
+.ose-tour-meta h3 {
+  margin: 0.1rem 0 0;
+  font-size: 0.96rem;
+}
+
+.ose-tour-body {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--ose-text-secondary);
+  line-height: 1.48;
+}
+
+.ose-tour-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-top: 0.35rem;
+  border-top: 1px solid var(--ose-border-subtle);
+}
+
+.ose-tour-dots {
+  display: inline-flex;
+  gap: 0.3rem;
+}
+
+.ose-tour-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ose-border-default);
+}
+
+.ose-tour-dot[data-active="true"] {
+  width: 18px;
+  border-radius: 999px;
+  background: var(--ose-accent);
+}
+
+.ose-tour-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+/* 15. Responsive Mobile / Tablet Drawer (`< 1024px`) */
+@media (max-width: 1023px) {
+  .ose-mobile-menu-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+  }
+  .ose-workbench-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ose-activity-rail {
+    display: none;
+  }
+  .ose-activity-rail[data-mobile-open="true"] {
+    display: flex;
+    position: fixed;
+    top: var(--ose-topbar-height);
+    left: 0;
+    bottom: 0;
+    width: min(280px, 86vw);
+    z-index: 70;
+    box-shadow: var(--ose-shadow-modal);
+  }
+  .ose-resize-divider {
+    display: none;
+  }
+  .ose-inspector-pane {
+    position: fixed;
+    inset: var(--ose-topbar-height) 0 48px 0;
+    z-index: var(--ose-z-drawer);
+    width: 100%;
+    max-width: none;
+  }
+  .ose-tour-card {
+    left: 1rem !important;
+    right: 1rem !important;
+    bottom: 1rem !important;
+    top: auto !important;
+    transform: none !important;
+    width: auto;
+  }
+}

@@ -1,0 +1,104 @@
+registry_id: finance.derivations.margins
+version: "0.1.0"
+status: descriptive_non_executable
+description: >-
+  Portable management-controlling catalog of multi-step margin waterfall and budget
+  overrun derivations. Formulas document canonical accounting definitions and remain
+  strictly non-executable governance specifications.
+derivations:
+  - id: finance.reporting.drv.gross_margin
+    name: Gross Margin from Gross Revenue, Sales Deductions, and Direct COGS
+    source_method_refs: [CO-PA-GM-01]
+    portability: portable_arithmetic
+    output:
+      concept: ProfitabilityReport
+      relationship: gross_margin
+      value_type_or_entity: PostingAmount
+    inputs:
+      - concept: ProfitabilityReport
+        relationship: gross_revenue
+        role: billed_top_line_revenue
+      - concept: ProfitabilityReport
+        relationship: sales_deductions
+        role: rebates_discounts_and_returns
+      - concept: ProfitabilityReport
+        relationship: direct_cogs
+        role: direct_material_and_production_cost
+    formula_description: >-
+      gross_margin = (gross_revenue - sales_deductions) - direct_cogs
+    unit_and_scale_rules:
+      - All three inputs and output must be translated into ProfitabilityReport.reporting_currency prior to subtraction.
+    conditions_and_guards:
+      - Intercompany revenue and COGS eliminations must be posted before consolidating across profit centers.
+
+  - id: finance.reporting.drv.contribution_margin
+    name: Contribution Margin I after Variable Selling Expenses
+    source_method_refs: [CO-PA-CM1-02]
+    portability: portable_arithmetic
+    output:
+      concept: ProfitabilityReport
+      relationship: contribution_margin
+      value_type_or_entity: PostingAmount
+    inputs:
+      - concept: ProfitabilityReport
+        relationship: gross_margin
+        role: product_gross_margin
+      - concept: ProfitabilityReport
+        relationship: variable_selling_expense
+        role: volume_driven_freight_and_commissions
+    formula_description: >-
+      contribution_margin = gross_margin - variable_selling_expense
+    unit_and_scale_rules:
+      - Only cost elements flagged with CostElement.variable_cost may enter variable_selling_expense.
+    conditions_and_guards:
+      - Fixed departmental salaries and facility depreciation are excluded from Contribution Margin I.
+
+  - id: finance.reporting.drv.operating_ebit
+    name: Operating EBIT after Shared-Service Overhead Absorption
+    source_method_refs: [CO-PA-EBIT-03]
+    portability: conditional_contractual
+    output:
+      concept: ProfitabilityReport
+      relationship: operating_ebit
+      value_type_or_entity: PostingAmount
+    inputs:
+      - concept: ProfitabilityReport
+        relationship: contribution_margin
+        role: pre_overhead_contribution_margin
+      - concept: ProfitabilityReport
+        relationship: allocated_fixed_overhead
+        role: absorbed_cost_center_overhead
+      - concept: CostCenter
+        relationship: allocates_overhead_to
+        role: assessment_weight_schedule
+    formula_description: >-
+      operating_ebit = contribution_margin - allocated_fixed_overhead
+    unit_and_scale_rules:
+      - Allocated overhead equals the sum of sender CostCenter fixed expenses multiplied by AllocationWeight / 100.
+    conditions_and_guards:
+      - Apply only after period-end cost center assessment cycles complete for the target FiscalPeriod.
+
+  - id: finance.controlling.drv.budget_exhaustion_flag
+    name: Cost Center Budget Exhaustion and Over-Budget Determination
+    source_method_refs: [CO-OM-BUD-04]
+    portability: portable_arithmetic
+    output:
+      concept: CostCenterBudget
+      relationship: over_budget
+      value_type_or_entity: Boolean
+    inputs:
+      - concept: CostCenterBudget
+        relationship: planned_amount
+        role: authorized_budget_ceiling
+      - concept: CostCenterBudget
+        relationship: actual_amount
+        role: posted_ledger_actual_spend
+      - concept: CostCenterBudget
+        relationship: committed_amount
+        role: open_purchase_order_encumbrances
+    formula_description: >-
+      over_budget holds iff (actual_amount + committed_amount) > planned_amount
+    unit_and_scale_rules:
+      - Compare amounts in the owning LegalEntity functional currency for the same FiscalPeriod and BudgetScenarioCode.
+    conditions_and_guards:
+      - Reversed journal entries must be excluded from actual_amount before evaluating budget exhaustion.

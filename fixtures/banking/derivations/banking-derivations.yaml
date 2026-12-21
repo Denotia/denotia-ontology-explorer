@@ -1,0 +1,104 @@
+registry_id: banking.derivations.risk_and_nim
+version: "0.1.0"
+status: descriptive_non_executable
+description: >-
+  Governed catalog of retail and commercial banking risk, collateral, spread,
+  and treasury liquidity derivations. Formulas document regulatory and accounting
+  semantics and are non-executable business specifications.
+derivations:
+  - id: banking.drv.ifrs9_expected_credit_loss
+    name: IFRS 9 Expected Credit Loss (ECL) Allowance
+    source_method_refs: [IFRS9-5.5.17, BASEL-CRE30]
+    portability: portable_arithmetic
+    output:
+      concept: Ifrs9RiskProvision
+      relationship: expected_credit_loss
+      value_type_or_entity: MonetaryBalance
+    inputs:
+      - concept: Ifrs9RiskProvision
+        relationship: exposure_at_default
+        role: exposure_at_default_ead
+      - concept: Ifrs9RiskProvision
+        relationship: probability_of_default
+        role: horizon_matched_pd
+      - concept: Ifrs9RiskProvision
+        relationship: loss_given_default
+        role: downturn_or_pit_lgd
+      - concept: Ifrs9RiskProvision
+        relationship: ifrs9_stage
+        role: staging_horizon_selector
+    formula_description: >-
+      expected_credit_loss = exposure_at_default * probability_of_default * loss_given_default,
+      discounted at the facility effective interest rate over 12 months (STAGE_1) or remaining lifetime (STAGE_2, STAGE_3).
+    unit_and_scale_rules:
+      - probability_of_default and loss_given_default are unit-interval decimals in [0, 1], not percentage points.
+      - Output currency is inherited verbatim from exposure_at_default and the assessed CreditFacility.currency.
+    conditions_and_guards:
+      - Apply 12-month PD only when ifrs9_stage equals STAGE_1; STAGE_2 and STAGE_3 require lifetime PD.
+
+  - id: banking.drv.collateral_ltv_ratio
+    name: Facility-to-Collateral Loan-to-Value (LTV) Ratio
+    source_method_refs: [BASEL-CRE20-LTV]
+    portability: portable_arithmetic
+    output:
+      concept: CollateralPledge
+      relationship: ltv_ratio
+      value_type_or_entity: LtvPercentage
+    inputs:
+      - concept: CreditFacility
+        relationship: principal_outstanding
+        role: numerator_loan_exposure
+      - concept: CollateralAsset
+        relationship: appraised_value
+        role: denominator_collateral_valuation
+    formula_description: >-
+      ltv_ratio = (CreditFacility.principal_outstanding / CollateralAsset.appraised_value) * 100
+    unit_and_scale_rules:
+      - Output is expressed in percentage points (e.g. 75.0 represents 75% LTV).
+      - CreditFacility.currency and CollateralAsset.currency must match or be FX-converted at a governed spot rate prior to division.
+    conditions_and_guards:
+      - CollateralAsset.appraised_value must be strictly positive (> 0) and backed by a current independent valuation.
+
+  - id: banking.drv.net_interest_income
+    name: Net Interest Income (NII)
+    source_method_refs: [FINREP-F02-NII]
+    portability: portable_arithmetic
+    output:
+      concept: BankBranch
+      relationship: net_interest_income_ytd
+      value_type_or_entity: MonetaryBalance
+    inputs:
+      - concept: CreditFacility
+        relationship: interest_income_ytd
+        role: gross_loan_interest_income
+      - concept: BankAccount
+        relationship: interest_expense_ytd
+        role: customer_deposit_interest_expense
+    formula_description: >-
+      net_interest_income_ytd = SUM(CreditFacility.interest_income_ytd) - SUM(BankAccount.interest_expense_ytd)
+    unit_and_scale_rules:
+      - Both inputs must be aggregated in a single reporting currency over the identical year-to-date accounting period.
+    conditions_and_guards:
+      - For STAGE_3 credit-impaired facilities, interest_income_ytd must reflect net carrying amount (amortized cost net of ECL) per IFRS 9.5.4.1.
+
+  - id: banking.drv.liquidity_loan_to_deposit_ratio
+    name: Treasury Loan-to-Deposit Ratio (LDR)
+    source_method_refs: [ALCO-LDR-01]
+    portability: conditional_contractual
+    output:
+      concept: BankBranch
+      relationship: loan_to_deposit_ratio
+      value_type_or_entity: Decimal
+    inputs:
+      - concept: CreditFacility
+        relationship: principal_outstanding
+        role: gross_funded_loans
+      - concept: BankAccount
+        relationship: ledger_balance
+        role: settled_customer_deposits
+    formula_description: >-
+      loan_to_deposit_ratio = SUM(CreditFacility.principal_outstanding) / SUM(MAX(BankAccount.ledger_balance, 0))
+    unit_and_scale_rules:
+      - Expressed as a dimensionless decimal ratio (e.g. 0.88 indicates loans equal 88% of customer deposits).
+    conditions_and_guards:
+      - Exclude negative overdrawn current-account ledger balances from the deposit denominator.

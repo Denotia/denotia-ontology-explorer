@@ -1,0 +1,202 @@
+version: "0.3.0.dev0"
+name: finance_ledger_mapping
+description: >-
+  Binds the finance_ledger domain ontology to finance_controlling_sm datasets,
+  including unary close/reversal flags, compound JournalLine identity, and the
+  ternary LegalEntity.settles_intercompany_with relationship at link tree depth 3.
+ontology_ref:
+  name: finance_ledger
+  iri: ../ledger/ledger.ontology.yaml
+semantic_model_ref:
+  name: finance_controlling_sm
+  iri: ../finance_controlling.semantic_model.yaml
+concept_mappings:
+  - concept: LegalEntity
+    object_mappings:
+      - referent_mappings:
+          - relationship: company_code
+            expression: LEGAL_ENTITIES.company_code
+    link_mappings:
+      - object_mapping:
+          referent_mappings:
+            - relationship: company_code
+              expression: LEGAL_ENTITIES.company_code
+        children:
+          - relationship: entity_name
+            object_mapping:
+              concept: String
+              expression: LEGAL_ENTITIES.entity_name
+          - relationship: functional_currency
+            object_mapping:
+              concept: CurrencyCode
+              expression: LEGAL_ENTITIES.functional_currency
+      - object_mapping:
+          referent_mappings:
+            - relationship: company_code
+              expression: INTERCOMPANY_SETTLEMENTS.sender_company_code
+        children:
+          - object_mapping:
+              concept: LegalEntity
+              referent_mappings:
+                - relationship: company_code
+                  expression: INTERCOMPANY_SETTLEMENTS.counterparty_company_code
+            children:
+              - relationship: settles_intercompany_with
+                object_mapping:
+                  concept: PostingAmount
+                  expression: INTERCOMPANY_SETTLEMENTS.settlement_amount
+
+  - concept: FiscalPeriod
+    object_mappings:
+      - referent_mappings:
+          - relationship: period_code
+            expression: FISCAL_PERIODS.period_code
+    link_mappings:
+      - relationship: period_closed
+        object_mapping:
+          referent_mappings:
+            - relationship: period_code
+              expression: FISCAL_PERIODS.period_code WHERE ( FISCAL_PERIODS.is_closed == TRUE )
+      - object_mapping:
+          referent_mappings:
+            - relationship: period_code
+              expression: FISCAL_PERIODS.period_code
+        children:
+          - relationship: start_date
+            object_mapping:
+              concept: PostingDate
+              expression: FISCAL_PERIODS.start_date
+          - relationship: end_date
+            object_mapping:
+              concept: PostingDate
+              expression: FISCAL_PERIODS.end_date
+
+  - concept: GlAccount
+    object_mappings:
+      - referent_mappings:
+          - relationship: account_number
+            expression: GL_ACCOUNTS.account_number
+    link_mappings:
+      - relationship: reconciliation_account
+        object_mapping:
+          referent_mappings:
+            - relationship: account_number
+              expression: GL_ACCOUNTS.account_number WHERE ( GL_ACCOUNTS.is_reconciliation == TRUE )
+      - object_mapping:
+          referent_mappings:
+            - relationship: account_number
+              expression: GL_ACCOUNTS.account_number
+        children:
+          - relationship: account_name
+            object_mapping:
+              concept: String
+              expression: GL_ACCOUNTS.account_name
+          - relationship: account_category
+            object_mapping:
+              concept: AccountCategoryCode
+              expression: GL_ACCOUNTS.account_category
+          - relationship: parent_account
+            object_mapping:
+              concept: GlAccount
+              referent_mappings:
+                - relationship: account_number
+                  expression: GL_ACCOUNTS.parent_account_number
+
+  - concept: JournalEntry
+    object_mappings:
+      - referent_mappings:
+          - relationship: journal_number
+            expression: GL_JOURNAL_HEADERS.journal_number
+    link_mappings:
+      - relationship: reversed
+        object_mapping:
+          referent_mappings:
+            - relationship: journal_number
+              expression: GL_JOURNAL_HEADERS.journal_number WHERE ( GL_JOURNAL_HEADERS.is_reversed == TRUE )
+      - object_mapping:
+          referent_mappings:
+            - relationship: journal_number
+              expression: GL_JOURNAL_HEADERS.journal_number
+        children:
+          - relationship: legal_entity
+            object_mapping:
+              concept: LegalEntity
+              referent_mappings:
+                - relationship: company_code
+                  expression: GL_JOURNAL_HEADERS.company_code
+          - relationship: fiscal_period
+            object_mapping:
+              concept: FiscalPeriod
+              referent_mappings:
+                - relationship: period_code
+                  expression: GL_JOURNAL_HEADERS.period_code
+          - relationship: posting_date
+            object_mapping:
+              concept: PostingDate
+              expression: GL_JOURNAL_HEADERS.posting_date
+          - relationship: transaction_type
+            object_mapping:
+              concept: TransactionTypeCode
+              expression: GL_JOURNAL_HEADERS.transaction_type
+          - relationship: transaction_currency
+            object_mapping:
+              concept: CurrencyCode
+              expression: GL_JOURNAL_HEADERS.currency_code
+          - relationship: exchange_rate
+            object_mapping:
+              concept: ExchangeRate
+              expression: GL_JOURNAL_HEADERS.exchange_rate
+          - relationship: counterparty_code
+            object_mapping:
+              concept: CounterpartyCode
+              expression: GL_JOURNAL_HEADERS.counterparty_code
+          - relationship: reversal_period
+            object_mapping:
+              concept: FiscalPeriod
+              referent_mappings:
+                - relationship: period_code
+                  expression: GL_JOURNAL_HEADERS.reversal_period_code
+          - relationship: counterparty_company
+            object_mapping:
+              concept: LegalEntity
+              referent_mappings:
+                - relationship: company_code
+                  expression: GL_JOURNAL_HEADERS.counterparty_company_code
+
+  - concept: JournalLine
+    object_mappings:
+      - referent_mappings:
+          - relationship: journal_entry
+            referent_mappings:
+              - relationship: journal_number
+                expression: GL_JOURNAL_LINES.journal_number
+          - relationship: line_number
+            expression: GL_JOURNAL_LINES.line_number
+    link_mappings:
+      - object_mapping:
+          referent_mappings:
+            - relationship: journal_entry
+              referent_mappings:
+                - relationship: journal_number
+                  expression: GL_JOURNAL_LINES.journal_number
+            - relationship: line_number
+              expression: GL_JOURNAL_LINES.line_number
+        children:
+          - relationship: gl_account
+            object_mapping:
+              concept: GlAccount
+              referent_mappings:
+                - relationship: account_number
+                  expression: GL_JOURNAL_LINES.account_number
+          - relationship: debit_amount
+            object_mapping:
+              concept: PostingAmount
+              expression: GL_JOURNAL_LINES.debit_amount
+          - relationship: credit_amount
+            object_mapping:
+              concept: PostingAmount
+              expression: GL_JOURNAL_LINES.credit_amount
+          - relationship: local_currency_amount
+            object_mapping:
+              concept: PostingAmount
+              expression: GL_JOURNAL_LINES.local_currency_amount

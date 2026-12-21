@@ -1,0 +1,286 @@
+version: "0.3.0.dev0"
+name: retail_commerce_finance
+description: >-
+  Omnichannel customer orders, order lines with unit COGS, payment gateway captures,
+  customer refunds, and merchant payout reconciliations driving contribution margin.
+ontology:
+  - concept: OrderNumber
+    type: ValueType
+    description: Commercial customer order identifier visible on invoices and order confirmations.
+    extends: [String]
+
+  - concept: PaymentId
+    type: ValueType
+    description: Unique payment gateway authorization and settlement transaction identifier.
+    extends: [String]
+
+  - concept: RefundId
+    type: ValueType
+    description: Unique customer refund and credit memo settlement identifier.
+    extends: [String]
+
+  - concept: PayoutBatchId
+    type: ValueType
+    description: Acquirer or payment processor bank payout batch identifier.
+    extends: [String]
+
+  - concept: PaymentMethodCode
+    type: ValueType
+    description: Standardized tender method code (card, digital wallet, BNPL, bank transfer).
+    extends: [String]
+
+  - concept: PaymentToken
+    type: ValueType
+    description: PCI-DSS compliant non-sensitive payment instrument token replacing primary account numbers.
+    extends: [String]
+
+  - concept: RefundReasonCode
+    type: ValueType
+    description: Standardized customer return or commercial adjustment reason code.
+    extends: [String]
+
+  - concept: LineSequence
+    type: ValueType
+    description: Positive 1-based line item sequence number within a CustomerOrder.
+    extends: [Integer]
+    requires:
+      - "LineSequence >= 1"
+
+  - concept: CustomerOrder
+    type: EntityType
+    description: Committed commercial sales order placed by a Customer, attributed to a WebSession, and fulfilled from a Warehouse.
+    identify_by: [order_number]
+    relationships:
+      - name: order_number
+        roles:
+          - concept: OrderNumber
+        multiplicity: OneToOne
+        verbalizes:
+          - "{CustomerOrder} is identified by {OrderNumber}"
+      - name: placed_by
+        roles:
+          - concept: Customer
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{CustomerOrder} was placed by {Customer}"
+      - name: attributed_session
+        roles:
+          - concept: WebSession
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{CustomerOrder} is attributed to {WebSession}"
+      - name: fulfillment_warehouse
+        roles:
+          - concept: Warehouse
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{CustomerOrder} is fulfilled from {Warehouse}"
+      - name: applied_promotion
+        roles:
+          - concept: Promotion
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{CustomerOrder} applies {Promotion}"
+      - name: currency
+        roles:
+          - concept: CurrencyCode
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{CustomerOrder} is denominated in {CurrencyCode}"
+      - name: gross_amount
+        roles:
+          - concept: MoneyAmount
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{CustomerOrder} has gross merchandise amount {MoneyAmount}"
+      - name: net_amount
+        roles:
+          - concept: MoneyAmount
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{CustomerOrder} has net merchandise amount {MoneyAmount}"
+      - name: tax_amount
+        roles:
+          - concept: MoneyAmount
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{CustomerOrder} assesses indirect tax {MoneyAmount}"
+      - name: shipping_fee
+        roles:
+          - concept: MoneyAmount
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{CustomerOrder} charges shipping fee {MoneyAmount}"
+      - name: ordered_at
+        roles:
+          - concept: EventTimestamp
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{CustomerOrder} was submitted at {EventTimestamp}"
+
+  - concept: OrderLine
+    type: EntityType
+    description: Individual SKU line on a CustomerOrder capturing quantity sold, selling price, discount, and unit COGS.
+    identify_by: [order, line_seq]
+    requires:
+      - "OrderLine.order"
+      - "OrderLine.line_seq"
+    relationships:
+      - name: order
+        roles:
+          - concept: CustomerOrder
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{OrderLine} belongs to {CustomerOrder}"
+      - name: line_seq
+        roles:
+          - concept: LineSequence
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{OrderLine} has line sequence {LineSequence}"
+      - name: product
+        roles:
+          - concept: Product
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{OrderLine} sells {Product}"
+      - name: ordered_qty
+        roles:
+          - concept: UnitQuantity
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{OrderLine} orders quantity {UnitQuantity}"
+      - name: unit_selling_price
+        roles:
+          - concept: MoneyAmount
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{OrderLine} has unit selling price {MoneyAmount}"
+      - name: line_discount
+        roles:
+          - concept: MoneyAmount
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{OrderLine} grants line discount {MoneyAmount}"
+      - name: unit_cogs
+        roles:
+          - concept: MoneyAmount
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{OrderLine} records unit cost of goods sold {MoneyAmount}"
+
+  - concept: PaymentTransaction
+    type: EntityType
+    description: Payment gateway authorization or capture settling a CustomerOrder via a tokenized instrument.
+    identify_by: [payment_id]
+    relationships:
+      - name: payment_id
+        roles:
+          - concept: PaymentId
+        multiplicity: OneToOne
+        verbalizes:
+          - "{PaymentTransaction} is identified by {PaymentId}"
+      - name: settles_order
+        roles:
+          - concept: CustomerOrder
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{PaymentTransaction} settles {CustomerOrder}"
+      - name: payment_method
+        roles:
+          - concept: PaymentMethodCode
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{PaymentTransaction} uses payment method {PaymentMethodCode}"
+      - name: instrument_token
+        roles:
+          - concept: PaymentToken
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{PaymentTransaction} uses tokenized instrument {PaymentToken}"
+      - name: captured_amount
+        roles:
+          - concept: MoneyAmount
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{PaymentTransaction} captures gross settlement {MoneyAmount}"
+      - name: gateway_fee
+        roles:
+          - concept: MoneyAmount
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{PaymentTransaction} incurs processor fee {MoneyAmount}"
+      - name: captured
+        description: Unary settlement flag holding once funds are captured by the payment processor.
+        verbalizes:
+          - "{PaymentTransaction} is captured"
+
+  - concept: RefundSettlement
+    type: EntityType
+    description: Financial credit settlement returning funds to a Customer against an order and original payment.
+    identify_by: [refund_id]
+    relationships:
+      - name: refund_id
+        roles:
+          - concept: RefundId
+        multiplicity: OneToOne
+        verbalizes:
+          - "{RefundSettlement} is identified by {RefundId}"
+      - name: order
+        roles:
+          - concept: CustomerOrder
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{RefundSettlement} credits {CustomerOrder}"
+      - name: original_payment
+        roles:
+          - concept: PaymentTransaction
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{RefundSettlement} reverses against {PaymentTransaction}"
+      - name: refund_reason
+        roles:
+          - concept: RefundReasonCode
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{RefundSettlement} cites refund reason {RefundReasonCode}"
+      - name: refund_amount
+        roles:
+          - concept: MoneyAmount
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{RefundSettlement} refunds amount {MoneyAmount}"
+      - name: restocked
+        description: Unary inventory recovery flag holding when returned units passed inspection and re-entered stock.
+        verbalizes:
+          - "{RefundSettlement} restocked returned units"
+
+  - concept: PayoutReconciliation
+    type: EntityType
+    description: Merchant acquirer bank payout batch reconciling settled PaymentTransactions net of processor fees.
+    identify_by: [batch_id]
+    relationships:
+      - name: batch_id
+        roles:
+          - concept: PayoutBatchId
+        multiplicity: OneToOne
+        verbalizes:
+          - "{PayoutReconciliation} is identified by {PayoutBatchId}"
+      - name: includes_payment
+        description: Many-to-many reconciliation link associating a PayoutReconciliation batch with settled PaymentTransactions.
+        roles:
+          - concept: PaymentTransaction
+        verbalizes:
+          - "{PayoutReconciliation} includes {PaymentTransaction}"
+      - name: net_payout_amount
+        roles:
+          - concept: MoneyAmount
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{PayoutReconciliation} deposits net payout {MoneyAmount}"
+      - name: settled_at
+        roles:
+          - concept: EventTimestamp
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{PayoutReconciliation} settled at {EventTimestamp}"

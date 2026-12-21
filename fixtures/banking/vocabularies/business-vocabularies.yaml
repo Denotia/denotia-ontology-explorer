@@ -1,0 +1,66 @@
+description: >-
+  Governed retail and commercial banking code vocabularies for IFRS 9 impairment
+  stages, domestic and cross-border payment clearing rails, KYC due-diligence
+  tiers, and regulatory collateral eligibility classes.
+vocabularies:
+  - id: ifrs9_impairment_stages
+    targets:
+      - concept: Ifrs9StageCode
+      - concept: Ifrs9RiskProvision
+        relationship: ifrs9_stage
+    exhaustive: true
+    values:
+      - value: STAGE_1
+        definition: Performing credit exposure with no significant increase in credit risk since origination; measured using 12-month ECL.
+      - value: STAGE_2
+        definition: Underperforming exposure exhibiting a Significant Increase in Credit Risk (SICR); measured using lifetime ECL.
+      - value: STAGE_3
+        definition: Credit-impaired or defaulted exposure (90+ DPD or unlikely to pay); measured using lifetime ECL with net interest recognition.
+
+  - id: payment_clearing_rails
+    targets:
+      - concept: PaymentRailCode
+      - concept: PaymentInstruction
+        relationship: payment_rail
+    exhaustive: false
+    values:
+      - value: SEPA_INST
+        definition: Single Euro Payments Area Instant Credit Transfer rail settling in euro within seconds.
+      - value: SWIFT_MX
+        definition: Cross-border correspondent messaging and settlement over SWIFT ISO 20022 MX (pacs.008 / pacs.009).
+      - value: DOMESTIC_ACH
+        definition: Batch domestic Automated Clearing House credit transfer and direct debit rail.
+      - value: CARD_NETWORK
+        definition: Four-party debit and commercial payment card authorization and clearing network.
+
+  - id: kyc_due_diligence_tiers
+    targets:
+      - concept: KycRiskTier
+      - concept: BankingParty
+        relationship: kyc_risk_tier
+    exhaustive: true
+    values:
+      - value: LOW
+        definition: Simplified due-diligence profile for regulated or low-risk domestic retail customers.
+      - value: STANDARD
+        definition: Standard Customer Due Diligence (CDD) review cycle for baseline retail and SME clients.
+      - value: HIGH
+        definition: Enhanced Due Diligence (EDD) required for PEPs, complex ownership structures, or high-risk corridors.
+      - value: PROHIBITED
+        definition: Onboarding and transaction execution blocked under sanctions or risk-appetite policy.
+
+  - id: collateral_asset_classes
+    targets:
+      - concept: CollateralTypeCode
+      - concept: CollateralAsset
+        relationship: collateral_type
+    exhaustive: false
+    values:
+      - value: RESIDENTIAL_REAL_ESTATE
+        definition: Owner-occupied or buy-to-let residential dwelling securing mortgage exposure.
+      - value: CASH_PLEDGE
+        definition: Blocked cash or term deposit held at the lending institution under a first-priority lien.
+      - value: SOVEREIGN_BOND
+        definition: High-quality liquid sovereign debt security pledged with regulatory valuation haircuts.
+      - value: RECEIVABLES
+        definition: Assigned commercial trade receivables securing working-capital revolving lines.

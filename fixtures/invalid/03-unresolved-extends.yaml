@@ -1,0 +1,6 @@
+version: "0.3.0.dev0"
+name: broken_extends_ontology
+ontology:
+  - concept: SpecialOrder
+    type: EntityType
+    extends: [MissingSuperConcept]

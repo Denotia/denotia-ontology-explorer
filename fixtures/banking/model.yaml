@@ -1,0 +1,28 @@
+model:
+  name: Retail & Commercial Banking
+  version: 0.1.0
+  ontology_format_version: 0.3.0.dev0
+  glossary: vocabularies/glossary.yaml
+  business_vocabularies: vocabularies/business-vocabularies.yaml
+  external_standards: standards/external-standards.yaml
+  derivations:
+    - id: banking_risk_nim
+      file: derivations/banking-derivations.yaml
+  business_rules:
+    - id: banking_controls
+      file: rules/banking-business-rules.yaml
+  domains:
+    - id: party_accounts
+      namespace: banking.accounts
+      ontology: party-accounts/party-accounts.ontology.yaml
+      depends_on: []
+    - id: payments
+      namespace: banking.payments
+      ontology: payments/payments.ontology.yaml
+      depends_on:
+        - party_accounts
+    - id: lending_risk
+      namespace: banking.lending
+      ontology: lending-risk/lending-risk.ontology.yaml
+      depends_on:
+        - party_accounts

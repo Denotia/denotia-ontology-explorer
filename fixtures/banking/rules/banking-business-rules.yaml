@@ -1,0 +1,64 @@
+registry_id: banking.rules.controls
+version: "0.1.0"
+status: descriptive_non_executable
+description: >-
+  Mandatory compliance, payment-execution, and non-derivation governance controls
+  for retail and commercial banking operations.
+rules:
+  - id: banking.rule.sanctions_clearance_before_settlement
+    kind: consistency
+    severity: error
+    statement: >-
+      Every settled payment instruction must carry an affirmative pre-settlement
+      sanctions clearance flag and at least one recorded watchlist screening audit timestamp.
+    applies_to:
+      - concept: PaymentInstruction
+        relationship: settled_at
+      - concept: PaymentInstruction
+        relationship: sanctions_cleared
+      - concept: PaymentInstruction
+        relationship: screened_against_watchlist_at
+    on_violation: Hold payment instruction in compliance suspense queue and block settlement release.
+
+  - id: banking.rule.frozen_account_debit_block
+    kind: consistency
+    severity: error
+    statement: >-
+      A bank account carrying the account_frozen flag must not be debited as the
+      debtor_account of a newly settled payment instruction or card clearing charge.
+    applies_to:
+      - concept: BankAccount
+        relationship: account_frozen
+      - concept: PaymentInstruction
+        relationship: debtor_account
+      - concept: PaymentCard
+        relationship: funding_account
+    on_violation: Reject outbound debit authorization immediately and log a compliance control exception.
+
+  - id: banking.rule.no_tax_residency_or_domicile_from_iban_prefix
+    kind: non_derivation
+    severity: error
+    statement: >-
+      Never infer BankingParty.domicile_country or tax residency from the two-letter
+      ISO country prefix of an account IBAN or branch country code.
+    applies_to:
+      - concept: BankingParty
+        relationship: domicile_country
+      - concept: BankAccount
+        relationship: iban
+    on_violation: Populate domicile_country exclusively from verified KYC documentary evidence.
+
+  - id: banking.rule.non_performing_facility_stage3_alignment
+    kind: plausibility
+    severity: review
+    statement: >-
+      Any CreditFacility flagged as non_performing should be classified as STAGE_3
+      in its active Ifrs9RiskProvision assessment unless an explicit cure probation override is documented.
+    applies_to:
+      - concept: CreditFacility
+        relationship: non_performing
+      - concept: Ifrs9RiskProvision
+        relationship: ifrs9_stage
+    related_derivations:
+      - banking.drv.ifrs9_expected_credit_loss
+    on_violation: Route mismatch to Credit Risk Provisioning Committee for Stage 3 alignment review.

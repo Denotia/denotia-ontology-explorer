@@ -1,0 +1,131 @@
+version: "0.3.0.dev0"
+name: retail_inventory
+description: >-
+  Fulfillment warehouses, SKU-by-warehouse stock positions, open-order reservations,
+  reorder thresholds, and inter-warehouse replenishment transfers.
+ontology:
+  - concept: WarehouseCode
+    type: ValueType
+    description: Unique fulfillment center, distribution hub, or dark-store facility code.
+    extends: [String]
+
+  - concept: TransferId
+    type: ValueType
+    description: Unique inter-warehouse stock transfer order identifier.
+    extends: [String]
+
+  - concept: RegionCode
+    type: ValueType
+    description: Geographic fulfillment region code governing warehouse routing.
+    extends: [String]
+
+  - concept: Warehouse
+    type: EntityType
+    description: Physical fulfillment center or distribution warehouse holding merchandise inventory.
+    identify_by: [warehouse_code]
+    relationships:
+      - name: warehouse_code
+        roles:
+          - concept: WarehouseCode
+        multiplicity: OneToOne
+        verbalizes:
+          - "{Warehouse} is identified by {WarehouseCode}"
+      - name: warehouse_name
+        roles:
+          - concept: String
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{Warehouse} has facility name {String}"
+      - name: region
+        roles:
+          - concept: RegionCode
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{Warehouse} operates in region {RegionCode}"
+      - name: transfers_stock_to
+        description: Ternary lane fact stating that an origin Warehouse transfers a Product to a destination Warehouse.
+        roles:
+          - concept: Warehouse
+            name: destination_warehouse
+          - concept: Product
+        verbalizes:
+          - "{Warehouse} transfers {Product} stock to {Warehouse:destination_warehouse}"
+
+  - concept: StockPosition
+    type: EntityType
+    description: Inventory ledger balance for a specific Product held at a specific Warehouse.
+    identify_by: [warehouse, product]
+    requires:
+      - "StockPosition.warehouse"
+      - "StockPosition.product"
+    relationships:
+      - name: warehouse
+        roles:
+          - concept: Warehouse
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{StockPosition} is held at {Warehouse}"
+      - name: product
+        roles:
+          - concept: Product
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{StockPosition} tracks stock of {Product}"
+      - name: on_hand_qty
+        roles:
+          - concept: UnitQuantity
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{StockPosition} has physical on-hand quantity {UnitQuantity}"
+      - name: reserved_qty
+        roles:
+          - concept: UnitQuantity
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{StockPosition} has reserved quantity {UnitQuantity}"
+      - name: reorder_point
+        roles:
+          - concept: UnitQuantity
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{StockPosition} has reorder threshold {UnitQuantity}"
+      - name: stockout_risk
+        description: Unary operational alert holding when physical on-hand stock falls below the reorder threshold.
+        verbalizes:
+          - "{StockPosition} is flagged for stockout risk"
+
+  - concept: ReplenishmentTransfer
+    type: EntityType
+    description: Executed or in-transit stock replenishment movement of a Product between two Warehouses.
+    identify_by: [transfer_id]
+    relationships:
+      - name: transfer_id
+        roles:
+          - concept: TransferId
+        multiplicity: OneToOne
+        verbalizes:
+          - "{ReplenishmentTransfer} is identified by {TransferId}"
+      - name: origin_warehouse
+        roles:
+          - concept: Warehouse
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{ReplenishmentTransfer} ships from origin {Warehouse}"
+      - name: destination_warehouse
+        roles:
+          - concept: Warehouse
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{ReplenishmentTransfer} ships to destination {Warehouse}"
+      - name: product
+        roles:
+          - concept: Product
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{ReplenishmentTransfer} moves {Product}"
+      - name: transfer_qty
+        roles:
+          - concept: UnitQuantity
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{ReplenishmentTransfer} moves quantity {UnitQuantity}"

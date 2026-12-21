@@ -1,0 +1,275 @@
+version: "0.3.0.dev0"
+name: banking_lending_risk
+description: >-
+  Retail and commercial credit facilities, residential mortgages, pledged
+  collateral assets, loan-to-value encumbrances, and IFRS 9 expected credit loss
+  risk provisions.
+requires:
+  - COUNT[CreditFacility] > 0
+ontology:
+  - concept: FacilityNumber
+    type: ValueType
+    description: Unique credit facility, commercial loan, or mortgage contract identifier.
+    extends: [String]
+  - concept: CollateralId
+    type: ValueType
+    description: Unique collateral registry identifier for a pledged physical or financial asset.
+    extends: [String]
+  - concept: ProvisionId
+    type: ValueType
+    description: Unique identifier for a reporting-period IFRS 9 credit risk provision assessment.
+    extends: [String]
+  - concept: LtvPercentage
+    type: ValueType
+    description: Loan-to-value ratio expressed in percentage points (0 to 100+).
+    extends: [Decimal]
+    requires:
+      - LtvPercentage >= 0
+  - concept: ProbabilityOfDefault
+    type: ValueType
+    description: Twelve-month or lifetime Probability of Default (PD) expressed as a unit interval decimal [0, 1].
+    extends: [Decimal]
+    requires:
+      - ProbabilityOfDefault >= 0
+      - ProbabilityOfDefault <= 1
+  - concept: LossGivenDefault
+    type: ValueType
+    description: Downturn or point-in-time Loss Given Default (LGD) expressed as a unit interval decimal [0, 1].
+    extends: [Decimal]
+    requires:
+      - LossGivenDefault >= 0
+      - LossGivenDefault <= 1
+  - concept: Ifrs9StageCode
+    type: ValueType
+    description: IFRS 9 impairment stage classification (STAGE_1 performing, STAGE_2 SICR, STAGE_3 credit-impaired).
+    extends: [String]
+    requires:
+      - Ifrs9StageCode == 'STAGE_1' OR Ifrs9StageCode == 'STAGE_2' OR Ifrs9StageCode == 'STAGE_3'
+  - concept: CollateralTypeCode
+    type: ValueType
+    description: Asset class code of pledged collateral (RESIDENTIAL_REAL_ESTATE, CASH_PLEDGE, SOVEREIGN_BOND, RECEIVABLES).
+    extends: [String]
+
+  - concept: CollateralAsset
+    type: EntityType
+    description: Real-estate property, cash deposit, or marketable security eligible to secure credit exposure.
+    identify_by: [collateral_id]
+    relationships:
+      - name: collateral_id
+        description: Unique identifier of the collateral asset in the collateral management system.
+        roles:
+          - concept: CollateralId
+        multiplicity: OneToOne
+        verbalizes:
+          - "{CollateralAsset} is identified by {CollateralId}"
+      - name: owner
+        description: Legal party holding title to the pledged collateral asset.
+        roles:
+          - concept: BankingParty
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{CollateralAsset} is owned by {BankingParty}"
+      - name: collateral_type
+        description: Regulatory collateral eligibility asset type.
+        roles:
+          - concept: CollateralTypeCode
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{CollateralAsset} is classified as {CollateralTypeCode}"
+      - name: appraised_value
+        description: Latest independent market valuation of the collateral asset.
+        roles:
+          - concept: MonetaryBalance
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{CollateralAsset} has appraised value {MonetaryBalance}"
+      - name: currency
+        description: Valuation currency of the collateral appraisal.
+        roles:
+          - concept: CurrencyCode
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{CollateralAsset} is valued in {CurrencyCode}"
+
+  - concept: CreditFacility
+    type: EntityType
+    description: Committed retail loan, residential mortgage, or commercial credit line extended to a borrower.
+    identify_by: [facility_number]
+    relationships:
+      - name: facility_number
+        description: Unique contractual identifier of the credit facility.
+        roles:
+          - concept: FacilityNumber
+        multiplicity: OneToOne
+        verbalizes:
+          - "{CreditFacility} is identified by {FacilityNumber}"
+      - name: borrower
+        description: Primary borrowing party obligated under the credit agreement.
+        roles:
+          - concept: BankingParty
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{CreditFacility} is extended to borrower {BankingParty}"
+      - name: disbursement_account
+        description: Customer bank account used for loan drawdown and scheduled debt-service collection.
+        roles:
+          - concept: BankAccount
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{CreditFacility} disburses into {BankAccount}"
+      - name: originating_branch
+        description: Bank branch or commercial lending desk that originated the credit facility.
+        roles:
+          - concept: BankBranch
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{CreditFacility} is originated by {BankBranch}"
+      - name: currency
+        description: Contractual currency of the credit facility limit and principal balance.
+        roles:
+          - concept: CurrencyCode
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{CreditFacility} is denominated in {CurrencyCode}"
+      - name: committed_limit
+        description: Total sanctioned credit limit committed by the bank.
+        roles:
+          - concept: MonetaryBalance
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{CreditFacility} carries committed limit {MonetaryBalance}"
+      - name: principal_outstanding
+        description: Drawn unpaid principal balance currently outstanding on the facility.
+        roles:
+          - concept: MonetaryBalance
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{CreditFacility} has principal outstanding {MonetaryBalance}"
+      - name: interest_income_ytd
+        description: Year-to-date gross interest income recognized on the credit facility.
+        roles:
+          - concept: MonetaryBalance
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{CreditFacility} earns year-to-date interest income {MonetaryBalance}"
+      - name: contractual_rate_bps
+        description: All-in contractual lending rate expressed in basis points.
+        roles:
+          - concept: InterestRateBps
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{CreditFacility} bears contractual lending rate {InterestRateBps}"
+      - name: non_performing
+        description: Regulatory non-performing exposure flag (90+ days past due or unlikely to pay).
+        verbalizes:
+          - "{CreditFacility} is classified as non-performing"
+      - name: secured_by_collateral_at_ltv
+        description: Ternary credit-mitigation fact linking a facility, its securing collateral asset, and the resulting LTV ratio.
+        roles:
+          - concept: CollateralAsset
+          - concept: LtvPercentage
+        verbalizes:
+          - "{CreditFacility} is secured by {CollateralAsset} at loan-to-value {LtvPercentage}"
+
+  - concept: ResidentialMortgage
+    type: EntityType
+    description: Long-term retail credit facility secured by residential real estate.
+    extends: [CreditFacility]
+    identify_by: [facility_number]
+    relationships:
+      - name: property_country
+        description: ISO country jurisdiction of the mortgaged residential dwelling.
+        roles:
+          - concept: CountryIsoCode
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{ResidentialMortgage} finances residential property in {CountryIsoCode}"
+
+  - concept: CollateralPledge
+    type: EntityType
+    description: Legal lien or pledge agreement binding a specific credit facility to a collateral asset with a perfected priority amount.
+    identify_by: [facility, collateral]
+    relationships:
+      - name: facility
+        description: Credit facility protected by the pledge lien.
+        roles:
+          - concept: CreditFacility
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{CollateralPledge} secures {CreditFacility}"
+      - name: collateral
+        description: Underlying collateral asset encumbered under the pledge.
+        roles:
+          - concept: CollateralAsset
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{CollateralPledge} encumbers {CollateralAsset}"
+      - name: pledged_amount
+        description: Maximum enforceable lien or allocated collateral value pledged to the facility.
+        roles:
+          - concept: MonetaryBalance
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{CollateralPledge} pledges allocated amount {MonetaryBalance}"
+      - name: ltv_ratio
+        description: Covenant loan-to-value percentage computed for this facility-collateral pledge.
+        roles:
+          - concept: LtvPercentage
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{CollateralPledge} records loan-to-value {LtvPercentage}"
+
+  - concept: Ifrs9RiskProvision
+    type: EntityType
+    description: Expected Credit Loss (ECL) impairment allowance assessment for a credit facility under IFRS 9.
+    identify_by: [provision_id]
+    relationships:
+      - name: provision_id
+        description: Unique identifier of the IFRS 9 ECL assessment record.
+        roles:
+          - concept: ProvisionId
+        multiplicity: OneToOne
+        verbalizes:
+          - "{Ifrs9RiskProvision} is identified by {ProvisionId}"
+      - name: assessed_facility
+        description: Credit facility evaluated by this IFRS 9 impairment provision.
+        roles:
+          - concept: CreditFacility
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{Ifrs9RiskProvision} assesses {CreditFacility}"
+      - name: ifrs9_stage
+        description: Assigned IFRS 9 credit impairment stage (STAGE_1, STAGE_2, STAGE_3).
+        roles:
+          - concept: Ifrs9StageCode
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{Ifrs9RiskProvision} assigns {Ifrs9StageCode}"
+      - name: probability_of_default
+        description: Regulatory or IFRS 9 point-in-time Probability of Default (PD).
+        roles:
+          - concept: ProbabilityOfDefault
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{Ifrs9RiskProvision} estimates {ProbabilityOfDefault}"
+      - name: loss_given_default
+        description: Expected Loss Given Default (LGD) net of collateral recovery haircuts.
+        roles:
+          - concept: LossGivenDefault
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{Ifrs9RiskProvision} estimates {LossGivenDefault}"
+      - name: exposure_at_default
+        description: Exposure at Default (EAD) combining drawn principal and credit conversion of undrawn limits.
+        roles:
+          - concept: MonetaryBalance
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{Ifrs9RiskProvision} measures exposure at default {MonetaryBalance}"
+      - name: expected_credit_loss
+        description: Recognized IFRS 9 Expected Credit Loss (ECL) allowance amount.
+        roles:
+          - concept: MonetaryBalance
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{Ifrs9RiskProvision} books expected credit loss {MonetaryBalance}"

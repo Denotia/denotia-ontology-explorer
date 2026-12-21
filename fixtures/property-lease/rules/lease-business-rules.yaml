@@ -1,0 +1,24 @@
+registry_id: property.rules.lease
+version: 0.1.0
+status: descriptive_non_executable
+description: Reusable lease consistency invariants, plausibility checks, and non-derivation guards.
+rules:
+  - id: property.lease.rule.annual_monthly_rent_equivalence
+    kind: consistency
+    severity: error
+    statement: >-
+      When both figures express the same constant recurring rent run-rate for the
+      same asset and currency, yearly amount equals twelve times monthly amount.
+    applies_to:
+      - {concept: property.lease.rent, relationship: periodic_amount}
+    on_violation: Flag both stated figures for review; never silently overwrite a stated figure.
+  - id: property.lease.rule.no_currency_inference
+    kind: non_derivation
+    severity: error
+    statement: >-
+      Never infer rent currency from the contract language, either party's address, or the invoice currency.
+    applies_to:
+      - {concept: property.lease.rent, relationship: rate}
+      - {concept: property.lease.rent, relationship: periodic_amount}
+    on_violation: Leave currency unpopulated when unstated in the executed contract.
+excluded_source_checks: []

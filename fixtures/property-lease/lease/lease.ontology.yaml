@@ -1,0 +1,115 @@
+version: 0.2.0.dev0
+name: Lease
+description: A theoretical model of asset leases, parties, terms and recurring payments.
+ontology:
+  - concept: property.lease.lease_status
+    description: Contractual lifecycle state of a lease agreement, distinct from actual asset usage.
+    type: ValueType
+    extends: [String]
+  - concept: property.lease.rate_basis_type
+    description: Quantification basis governing how a lease rent is priced (such as PER_UNIT or LUMP_SUM).
+    type: ValueType
+    extends: [String]
+  - concept: property.lease.lease
+    description: Contractual agreement under which a lessor grants a lessee the right to use an asset or resource for a specified term in exchange for rent.
+    type: EntityType
+    identify_by: [lease_id]
+    relationships:
+      - name: lease_id
+        roles: [{concept: String}]
+        multiplicity: OneToOne
+        verbalizes: ["{property.lease.lease} is identified by {String}"]
+      - name: asset
+        roles: [{concept: property.asset.asset}]
+        multiplicity: ManyToOne
+        verbalizes: ["{property.lease.lease} grants access to {property.asset.asset}"]
+      - name: unit
+        roles: [{concept: property.asset.unit}]
+        multiplicity: ManyToOne
+        verbalizes: ["{property.lease.lease} covers {property.asset.unit}"]
+      - name: lessee_legal_entity
+        roles: [{concept: property.account.legal_entity}]
+        multiplicity: ManyToOne
+        verbalizes: ["{property.lease.lease} binds lessee legal entity {property.account.legal_entity}"]
+      - name: lessor_legal_entity
+        roles: [{concept: property.account.legal_entity}]
+        multiplicity: ManyToOne
+        verbalizes: ["{property.lease.lease} binds lessor legal entity {property.account.legal_entity}"]
+      - name: activity_type
+        roles: [{concept: String}]
+        multiplicity: ManyToOne
+        verbalizes: ["{property.lease.lease} has lease activity classification {String}"]
+      - name: status
+        roles: [{concept: property.lease.lease_status}]
+        multiplicity: ManyToOne
+        verbalizes: ["{property.lease.lease} has status {property.lease.lease_status}"]
+      - name: execution_date
+        roles: [{concept: Date}]
+        multiplicity: ManyToOne
+        verbalizes: ["{property.lease.lease} was executed on {Date}"]
+      - name: start_date
+        roles: [{concept: Date}]
+        multiplicity: ManyToOne
+        verbalizes: ["{property.lease.lease} starts on {Date}"]
+      - name: end_date
+        roles: [{concept: Date}]
+        multiplicity: ManyToOne
+        verbalizes: ["{property.lease.lease} ends on {Date}"]
+  - concept: property.lease.lease_resource
+    description: A resource allocation with an agreed quantity, permitted use and billing terms.
+    type: EntityType
+    identify_by: [resource_id]
+    relationships:
+      - name: resource_id
+        roles: [{concept: String}]
+        multiplicity: OneToOne
+        verbalizes: ["{property.lease.lease_resource} is identified by {String}"]
+      - name: lease
+        roles: [{concept: property.lease.lease}]
+        multiplicity: ManyToOne
+        verbalizes: ["{property.lease.lease_resource} is allocated under {property.lease.lease}"]
+      - name: permitted_use
+        roles: [{concept: String}]
+        multiplicity: ManyToOne
+        verbalizes: ["{property.lease.lease_resource} permits use for {String}"]
+      - name: agreed_quantity
+        roles: [{concept: property.core.quantity}]
+        multiplicity: ManyToOne
+        verbalizes: ["{property.lease.lease_resource} specifies agreed quantity {property.core.quantity}"]
+      - name: billable_quantity
+        roles: [{concept: property.core.quantity}]
+        multiplicity: ManyToOne
+        verbalizes: ["{property.lease.lease_resource} has billable quantity {property.core.quantity}"]
+      - name: discount_percentage
+        roles: [{concept: property.core.percentage}]
+        multiplicity: ManyToOne
+        verbalizes: ["{property.lease.lease_resource} discounts the agreed quantity by {property.core.percentage}"]
+  - concept: property.lease.rent
+    description: Recurring payment due for the use of a leased resource.
+    type: EntityType
+    identify_by: [rent_id]
+    relationships:
+      - name: rent_id
+        roles: [{concept: String}]
+        multiplicity: OneToOne
+        verbalizes: ["{property.lease.rent} is identified by {String}"]
+      - name: lease
+        roles: [{concept: property.lease.lease}]
+        multiplicity: ManyToOne
+        verbalizes: ["{property.lease.rent} belongs to {property.lease.lease}"]
+      - name: billed_resource
+        roles: [{concept: property.lease.lease_resource}]
+        multiplicity: ManyToOne
+        verbalizes: ["{property.lease.rent} is payable for {property.lease.lease_resource}"]
+      - name: rate_basis_method
+        roles: [{concept: property.lease.rate_basis_type}]
+        multiplicity: ManyToOne
+        verbalizes: ["{property.lease.rent} uses rate basis {property.lease.rate_basis_type}"]
+      - name: rate
+        roles: [{concept: property.core.monetary_rate}]
+        multiplicity: ManyToOne
+        verbalizes: ["{property.lease.rent} specifies rate {property.core.monetary_rate}"]
+      - name: periodic_amount
+        roles: [{concept: property.core.periodic_monetary_amount}]
+        multiplicity: ManyToOne
+        verbalizes: ["{property.lease.rent} specifies periodic amount {property.core.periodic_monetary_amount}"]

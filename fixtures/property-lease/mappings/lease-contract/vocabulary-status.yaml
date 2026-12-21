@@ -1,0 +1,16 @@
+- source_vocabulary: lease_activity_type
+  status: SHARED
+  vocabulary: lease_activity
+  notes: Describes the lease activity rather than the permitted use of an asset.
+- source_vocabulary: rate_basis
+  status: SHARED
+  vocabulary: rate_basis
+  notes: PER_UNIT requires an explicit unit of measure.
+- source_vocabulary: review_trigger
+  status: APPLICATION
+  vocabulary: null
+  notes: Extraction review workflow reasons remain application-owned outside business ontology.
+- source_vocabulary: naics_code
+  status: UNRESOLVED
+  vocabulary: null
+  notes: External hierarchical taxonomy not yet governed in Account domain.

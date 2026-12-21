@@ -1,0 +1,52 @@
+registry_id: banking.standards.external
+version: "0.1.0"
+status: working_draft
+description: >-
+  Alignment between Retail & Commercial Banking semantic concepts and external
+  financial messaging, account numbering, prudential capital, and accounting standards.
+standards:
+  - id: iso_20022
+    name: ISO 20022 Universal Financial Industry Message Scheme
+    publisher: ISO
+    identifier: urn:iso:std:iso:20022
+    alignment: asserted
+    applies_to:
+      - concept: PaymentInstruction
+      - concept: CrossBorderWire
+      - concept: PaymentInstructionId
+    note: Aligns debtor/creditor account roles, instructed amount, and UETR identifiers with pacs.008 and pain.001 messages.
+
+  - id: iso_13616_iban
+    name: ISO 13616 Financial Services — International Bank Account Number (IBAN)
+    publisher: ISO / SWIFT
+    identifier: urn:iso:std:iso:13616
+    alignment: declared_by_definition
+    applies_to:
+      - concept: IbanNumber
+      - concept: BankAccount
+        relationship: iban
+    note: Enforces maximum 34-character IBAN structure; country prefix identifies account registry, never party domicile.
+
+  - id: basel_iii_credit_liquidity
+    name: Basel III Prudential Framework for Credit Risk Mitigation and Liquidity
+    publisher: Basel Committee on Banking Supervision (BCBS)
+    identifier: https://www.bis.org/basel_framework/
+    alignment: candidate
+    applies_to:
+      - concept: CreditFacility
+      - concept: CollateralAsset
+      - concept: CollateralPledge
+      - concept: LtvPercentage
+    note: Governs eligible collateral classes, LTV monitoring, non-performing exposure definitions, and treasury liquidity metrics.
+
+  - id: ifrs_9_financial_instruments
+    name: IFRS 9 Financial Instruments — Expected Credit Loss Impairment Model
+    publisher: International Accounting Standards Board (IASB)
+    identifier: https://www.ifrs.org/issued-standards/list-of-standards/ifrs-9-financial-instruments/
+    alignment: asserted
+    applies_to:
+      - concept: Ifrs9RiskProvision
+      - concept: Ifrs9StageCode
+      - concept: ProbabilityOfDefault
+      - concept: LossGivenDefault
+    note: Governs Stage 1/2/3 credit impairment classification and probability-weighted 12-month vs lifetime ECL allowances.

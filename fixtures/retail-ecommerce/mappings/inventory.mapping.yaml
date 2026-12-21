@@ -1,0 +1,130 @@
+version: "0.3.0.dev0"
+name: retail_inventory_mapping
+description: >-
+  Maps the retail_inventory ontology (warehouses, ternary stock transfer lanes,
+  compound-key stock positions with stockout risk, and replenishment transfers)
+  onto retail_ecommerce_sm.
+ontology_ref:
+  name: retail_inventory
+  iri: ../inventory/inventory.ontology.yaml
+semantic_model_ref:
+  name: retail_ecommerce_sm
+  iri: ../retail_ecommerce.semantic_model.yaml
+concept_mappings:
+  - concept: Warehouse
+    object_mappings:
+      - referent_mappings:
+          - relationship: warehouse_code
+            expression: WAREHOUSES.warehouse_code
+    link_mappings:
+      - object_mapping:
+          referent_mappings:
+            - relationship: warehouse_code
+              expression: WAREHOUSES.warehouse_code
+        children:
+          - relationship: warehouse_name
+            object_mapping:
+              concept: String
+              expression: WAREHOUSES.warehouse_name
+          - relationship: region
+            object_mapping:
+              concept: RegionCode
+              expression: WAREHOUSES.region_code
+      - object_mapping:
+          referent_mappings:
+            - relationship: warehouse_code
+              expression: REPLENISHMENT_TRANSFERS.origin_warehouse_code
+        children:
+          - object_mapping:
+              concept: Warehouse
+              referent_mappings:
+                - relationship: warehouse_code
+                  expression: REPLENISHMENT_TRANSFERS.destination_warehouse_code
+            children:
+              - relationship: transfers_stock_to
+                object_mapping:
+                  concept: Product
+                  referent_mappings:
+                    - relationship: sku
+                      expression: REPLENISHMENT_TRANSFERS.sku
+
+  - concept: StockPosition
+    object_mappings:
+      - referent_mappings:
+          - relationship: warehouse
+            referent_mappings:
+              - relationship: warehouse_code
+                expression: STOCK_POSITIONS.warehouse_code
+          - relationship: product
+            referent_mappings:
+              - relationship: sku
+                expression: STOCK_POSITIONS.sku
+    link_mappings:
+      - object_mapping:
+          referent_mappings:
+            - relationship: warehouse
+              referent_mappings:
+                - relationship: warehouse_code
+                  expression: "STOCK_POSITIONS.warehouse_code WHERE ( STOCK_POSITIONS.on_hand_qty < STOCK_POSITIONS.reorder_point )"
+            - relationship: product
+              referent_mappings:
+                - relationship: sku
+                  expression: "STOCK_POSITIONS.sku WHERE ( STOCK_POSITIONS.on_hand_qty < STOCK_POSITIONS.reorder_point )"
+        relationship: stockout_risk
+      - object_mapping:
+          referent_mappings:
+            - relationship: warehouse
+              referent_mappings:
+                - relationship: warehouse_code
+                  expression: STOCK_POSITIONS.warehouse_code
+            - relationship: product
+              referent_mappings:
+                - relationship: sku
+                  expression: STOCK_POSITIONS.sku
+        children:
+          - relationship: on_hand_qty
+            object_mapping:
+              concept: UnitQuantity
+              expression: STOCK_POSITIONS.on_hand_qty
+          - relationship: reserved_qty
+            object_mapping:
+              concept: UnitQuantity
+              expression: STOCK_POSITIONS.reserved_qty
+          - relationship: reorder_point
+            object_mapping:
+              concept: UnitQuantity
+              expression: STOCK_POSITIONS.reorder_point
+
+  - concept: ReplenishmentTransfer
+    object_mappings:
+      - referent_mappings:
+          - relationship: transfer_id
+            expression: REPLENISHMENT_TRANSFERS.transfer_id
+    link_mappings:
+      - object_mapping:
+          referent_mappings:
+            - relationship: transfer_id
+              expression: REPLENISHMENT_TRANSFERS.transfer_id
+        children:
+          - relationship: origin_warehouse
+            object_mapping:
+              concept: Warehouse
+              referent_mappings:
+                - relationship: warehouse_code
+                  expression: REPLENISHMENT_TRANSFERS.origin_warehouse_code
+          - relationship: destination_warehouse
+            object_mapping:
+              concept: Warehouse
+              referent_mappings:
+                - relationship: warehouse_code
+                  expression: REPLENISHMENT_TRANSFERS.destination_warehouse_code
+          - relationship: product
+            object_mapping:
+              concept: Product
+              referent_mappings:
+                - relationship: sku
+                  expression: REPLENISHMENT_TRANSFERS.sku
+          - relationship: transfer_qty
+            object_mapping:
+              concept: UnitQuantity
+              expression: REPLENISHMENT_TRANSFERS.transfer_qty

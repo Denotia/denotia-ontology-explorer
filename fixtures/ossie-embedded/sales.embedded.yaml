@@ -1,0 +1,76 @@
+version: "0.3.0.dev0"
+name: sales_embedded
+description: Ontology exercising deprecated embedded ontology_mappings and ternary Store shipping relationship.
+ontology:
+  - concept: OrderNr
+    type: ValueType
+    extends: [String]
+  - concept: NrDays
+    type: ValueType
+    extends: [Integer]
+    requires: ["NrDays >= 0"]
+  - concept: StoreCode
+    type: ValueType
+    extends: [String]
+  - concept: Store
+    type: EntityType
+    identify_by: [code]
+    relationships:
+      - name: code
+        roles:
+          - concept: StoreCode
+        multiplicity: OneToOne
+        verbalizes: ["{Store} is identified by {StoreCode}"]
+      - name: ships_to_in_days
+        roles:
+          - concept: Store
+            name: destination
+          - concept: NrDays
+        multiplicity: ManyToOne
+        verbalizes: ["{Store} ships to {Store:destination} in {NrDays}"]
+  - concept: SalesOrder
+    type: EntityType
+    identify_by: [nr]
+    relationships:
+      - name: nr
+        roles:
+          - concept: OrderNr
+        multiplicity: OneToOne
+        verbalizes: ["{SalesOrder} is identified by {OrderNr}"]
+      - name: priority_flagged
+        verbalizes: ["{SalesOrder} is priority flagged"]
+ontology_mappings:
+  - name: sales_embedded_map
+    semantic_model:
+      version: "0.3.0.dev0"
+      name: sales_logical_model
+      datasets:
+        - name: ORDERS
+          source: ERP.PUBLIC.ORDERS
+          primary_key: [order_id]
+          fields:
+            - name: order_id
+              datatype: String
+              expression:
+                sql: order_id
+            - name: is_priority
+              datatype: Boolean
+              expression:
+                sql: is_priority
+          metrics:
+            - name: order_count
+              datatype: Integer
+              expression:
+                sql: COUNT(order_id)
+    concept_mappings:
+      - concept: SalesOrder
+        object_mappings:
+          - referent_mappings:
+              - relationship: nr
+                expression: ORDERS.order_id
+        link_mappings:
+          - object_mapping:
+              referent_mappings:
+                - relationship: nr
+                  expression: ORDERS.order_id WHERE ORDERS.is_priority == TRUE
+            relationship: priority_flagged

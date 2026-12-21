@@ -1,0 +1,51 @@
+description: >-
+  Shared omnichannel retail and e-commerce controlled vocabularies governing
+  clickstream acquisition channels, telemetry event types, payment methods, and refund reasons.
+vocabularies:
+  - id: traffic_channels
+    exhaustive: false
+    targets:
+      - { concept: TrafficChannel }
+      - { concept: WebSession, relationship: traffic_channel }
+    values:
+      - { value: organic_search, definition: Unpaid search engine referral session. }
+      - { value: paid_search, definition: Sponsored search campaign click-through session (CPC/SEM). }
+      - { value: paid_social, definition: Sponsored social platform advertisement click-through session. }
+      - { value: crm_email, definition: Lifecycle or promotional email campaign referral session. }
+      - { value: direct_app, definition: Direct URL entry or native mobile app launch session. }
+
+  - id: tracking_event_types
+    exhaustive: false
+    targets:
+      - { concept: EventTypeCode }
+      - { concept: TrackingEvent, relationship: event_type }
+    values:
+      - { value: page_view, definition: Storefront landing, category, or editorial page render. }
+      - { value: product_view, definition: Product detail page (PDP) impression for a specific SKU. }
+      - { value: add_to_cart, definition: Shopper action adding one or more units of a SKU to a ShoppingCart. }
+      - { value: begin_checkout, definition: Shopper transition from basket review into shipping and payment step. }
+      - { value: purchase_complete, definition: Client-side confirmation event upon order submission. }
+
+  - id: payment_methods
+    exhaustive: false
+    targets:
+      - { concept: PaymentMethodCode }
+      - { concept: PaymentTransaction, relationship: payment_method }
+    values:
+      - { value: credit_card, definition: Scheme credit or debit card settled via tokenized PAN. }
+      - { value: apple_pay, definition: Tokenized Apple Pay digital wallet transaction. }
+      - { value: google_pay, definition: Tokenized Google Pay digital wallet transaction. }
+      - { value: bnpl_installment, definition: Buy-now-pay-later third-party installment financing settlement. }
+      - { value: instant_bank_transfer, definition: Open-banking or real-time account-to-account bank transfer. }
+
+  - id: refund_reasons
+    exhaustive: false
+    targets:
+      - { concept: RefundReasonCode }
+      - { concept: RefundSettlement, relationship: refund_reason }
+    values:
+      - { value: size_or_fit, definition: Customer return due to sizing or fit mismatch; eligible for restock inspection. }
+      - { value: damaged_in_transit, definition: Merchandise arrived damaged from carrier handling; written off from sellable stock. }
+      - { value: defective_item, definition: Manufacturing quality defect claimed by the customer. }
+      - { value: goodwill_appeasement, definition: Partial commercial credit issued without physical merchandise return. }
+      - { value: order_canceled_pre_ship, definition: Full reversal prior to warehouse pick-pack dispatch. }

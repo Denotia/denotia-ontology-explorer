@@ -1,0 +1,35 @@
+description: >-
+  Shared organization-wide business vocabularies. Values carry explicit meanings
+  and semantic targets without narrowing ontology datatypes or implying exhaustive sets.
+vocabularies:
+  - id: lease_activity
+    targets:
+      - {concept: property.lease.lease, relationship: activity_type}
+    exhaustive: false
+    values:
+      - {value: New Lease, definition: Entry into a new lease agreement.}
+      - {value: Renewal, definition: Continuation of the lease for another term.}
+      - {value: Expansion, definition: Addition of units to an existing lease.}
+  - id: rate_basis
+    targets:
+      - {concept: property.lease.rate_basis_type}
+    exhaustive: false
+    values:
+      - {value: PER_UNIT, definition: Amount per stated unit of quantity.}
+      - {value: LUMP_SUM, definition: Fixed total amount.}
+  - id: permitted_use
+    targets:
+      - {concept: property.lease.lease_resource, relationship: permitted_use}
+    exhaustive: false
+    values:
+      - {value: Training, definition: Use for instruction and practice.}
+      - {value: Evaluation, definition: Use for testing and assessment.}
+      - {value: Production, definition: Use in regular operations.}
+  - id: recurring_time_uom
+    targets:
+      - {concept: property.core.time_uom}
+    exhaustive: false
+    values:
+      - {value: month, definition: One calendar month.}
+      - {value: quarter, definition: Three calendar months.}
+      - {value: year, definition: One calendar year.}

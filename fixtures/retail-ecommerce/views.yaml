@@ -1,0 +1,50 @@
+version: "1.0"
+viewpoints:
+  - id: clickstream-conversion-funnel
+    label: Clickstream & Cart Conversion Funnel
+    focus: WebSession
+    caption: >-
+      Traces digital storefront visits from Customer acquisition channels and atomic
+      TrackingEvents through ShoppingCart product selection (or abandonment) into
+      attributed CustomerOrders.
+    include:
+      - Customer
+      - VipCustomer
+      - WebSession
+      - TrackingEvent
+      - ShoppingCart
+      - Product
+      - CustomerOrder
+
+  - id: catalog-pricing-and-stock
+    label: Catalog, Tier Pricing & Warehouse Stock
+    focus: Product
+    caption: >-
+      Connects merchandise Products, Brands, ProductCategories, ClearanceProducts,
+      ternary PriceList unit rates, and Promotions to Warehouse StockPositions and
+      inter-warehouse ReplenishmentTransfers.
+    include:
+      - Product
+      - ClearanceProduct
+      - ProductCategory
+      - Brand
+      - PriceList
+      - Promotion
+      - Warehouse
+      - StockPosition
+      - ReplenishmentTransfer
+
+  - id: order-to-cash-margin
+    label: Order-to-Cash & Contribution Margin
+    focus: CustomerOrder
+    caption: >-
+      Follows commercial CustomerOrders and SKU OrderLines (with unit COGS and discounts)
+      through tokenized PaymentTransactions, RefundSettlements, and bank PayoutReconciliations.
+    include:
+      - CustomerOrder
+      - OrderLine
+      - Product
+      - Promotion
+      - PaymentTransaction
+      - RefundSettlement
+      - PayoutReconciliation

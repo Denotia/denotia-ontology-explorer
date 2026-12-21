@@ -1,0 +1,50 @@
+version: "1.0"
+viewpoints:
+  - id: general-ledger-and-transactions
+    label: General Ledger & Transaction Subtypes
+    focus: JournalEntry
+    caption: >-
+      Balanced JournalEntries post into a LegalEntity and FiscalPeriod across
+      hierarchical GlAccounts, specializing into AccrualEntry, IntercompanyEntry,
+      and PayablesReceivablesEntry subtypes plus ternary intercompany settlements.
+    include:
+      - LegalEntity
+      - FiscalPeriod
+      - GlAccount
+      - JournalEntry
+      - AccrualEntry
+      - IntercompanyEntry
+      - PayablesReceivablesEntry
+      - JournalLine
+
+  - id: cost-and-profit-controlling
+    label: Cost Centers, Budgets & Overhead Allocations
+    focus: CostCenter
+    caption: >-
+      CostCenters collect departmental spend via JournalLineCostAssignments and
+      CostElements, track periodic CostCenterBudgets, and allocate shared overhead
+      to ProfitCenters using percentage AllocationWeights.
+    include:
+      - LegalEntity
+      - ProfitCenter
+      - CostCenter
+      - CostElement
+      - CostCenterBudget
+      - JournalLineCostAssignment
+      - JournalLine
+      - FiscalPeriod
+
+  - id: margin-waterfall-reporting
+    label: Financial Statements & Margin Waterfall
+    focus: ProfitabilityReport
+    caption: >-
+      Statutory FinancialStatementLines roll up GlAccounts while management
+      ProfitabilityReports step from Gross Revenue through Gross Margin and
+      Contribution Margin to Operating EBIT per ProfitCenter and FiscalPeriod.
+    include:
+      - ProfitabilityReport
+      - FinancialStatementLine
+      - ProfitCenter
+      - CostCenter
+      - GlAccount
+      - FiscalPeriod

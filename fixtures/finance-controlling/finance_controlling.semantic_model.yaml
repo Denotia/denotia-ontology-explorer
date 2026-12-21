@@ -1,0 +1,664 @@
+version: "0.3.0.dev0"
+name: finance_controlling_sm
+description: >-
+  Enterprise Corporate Finance, General Ledger, Controlling, and Profitability
+  logical semantic model backed by fin_erp_dw star/snowflake relations.
+datasets:
+  - name: LEGAL_ENTITIES
+    source: fin_erp_dw.ledger.legal_entities
+    description: "Independently balancing statutory company codes."
+    primary_key: [company_code]
+    fields:
+      - name: company_code
+        datatype: String
+        expression:
+          sql: company_code
+      - name: entity_name
+        datatype: String
+        expression:
+          sql: entity_name
+      - name: functional_currency
+        datatype: String
+        expression:
+          sql: functional_currency
+      - name: country_code
+        datatype: String
+        expression:
+          sql: country_code
+    metrics:
+      - name: entity_count
+        display_name: Legal Entity Count
+        datatype: Integer
+        expression:
+          sql: COUNT(company_code)
+
+  - name: FISCAL_PERIODS
+    source: fin_erp_dw.ledger.fiscal_periods
+    description: "Monthly and year-end adjustment accounting periods."
+    primary_key: [period_code]
+    fields:
+      - name: period_code
+        datatype: String
+        dimension:
+          is_time: true
+        expression:
+          sql: period_code
+      - name: fiscal_year
+        datatype: Integer
+        dimension:
+          is_time: true
+        expression:
+          sql: fiscal_year
+      - name: start_date
+        datatype: Date
+        expression:
+          sql: start_date
+      - name: end_date
+        datatype: Date
+        expression:
+          sql: end_date
+      - name: is_closed
+        datatype: Boolean
+        expression:
+          sql: is_closed
+
+  - name: GL_ACCOUNTS
+    source: fin_erp_dw.ledger.gl_accounts
+    description: "Master Chart of Accounts with parent rollups and statement line links."
+    primary_key: [account_number]
+    fields:
+      - name: account_number
+        datatype: String
+        expression:
+          sql: account_number
+      - name: account_name
+        datatype: String
+        expression:
+          sql: account_name
+      - name: account_category
+        datatype: String
+        expression:
+          sql: account_category
+      - name: parent_account_number
+        datatype: String
+        expression:
+          sql: parent_account_number
+      - name: is_reconciliation
+        datatype: Boolean
+        expression:
+          sql: is_reconciliation
+      - name: statement_line_code
+        datatype: String
+        expression:
+          sql: statement_line_code
+
+  - name: GL_JOURNAL_HEADERS
+    source: fin_erp_dw.ledger.gl_journal_headers
+    description: "General ledger accounting document headers."
+    primary_key: [journal_number]
+    fields:
+      - name: journal_number
+        datatype: String
+        expression:
+          sql: journal_number
+      - name: company_code
+        datatype: String
+        expression:
+          sql: company_code
+      - name: period_code
+        datatype: String
+        expression:
+          sql: period_code
+      - name: posting_date
+        datatype: Date
+        expression:
+          sql: posting_date
+      - name: transaction_type
+        datatype: String
+        expression:
+          sql: transaction_type
+      - name: currency_code
+        datatype: String
+        expression:
+          sql: currency_code
+      - name: exchange_rate
+        datatype: Decimal
+        expression:
+          sql: exchange_rate
+      - name: counterparty_code
+        datatype: String
+        expression:
+          sql: counterparty_code
+      - name: reversal_period_code
+        datatype: String
+        expression:
+          sql: reversal_period_code
+      - name: counterparty_company_code
+        datatype: String
+        expression:
+          sql: counterparty_company_code
+      - name: is_reversed
+        datatype: Boolean
+        expression:
+          sql: is_reversed
+    metrics:
+      - name: journal_entry_count
+        display_name: Posted Journal Count
+        datatype: Integer
+        expression:
+          sql: COUNT(journal_number)
+
+  - name: GL_JOURNAL_LINES
+    source: fin_erp_dw.ledger.gl_journal_lines
+    description: "Double-entry ledger line items with controlling cost assignments."
+    primary_key: [journal_number, line_number]
+    fields:
+      - name: journal_number
+        datatype: String
+        expression:
+          sql: journal_number
+      - name: line_number
+        datatype: Integer
+        expression:
+          sql: line_number
+      - name: account_number
+        datatype: String
+        expression:
+          sql: account_number
+      - name: cost_center_code
+        datatype: String
+        expression:
+          sql: cost_center_code
+      - name: profit_center_code
+        datatype: String
+        expression:
+          sql: profit_center_code
+      - name: cost_element_code
+        datatype: String
+        expression:
+          sql: cost_element_code
+      - name: debit_amount
+        datatype: Decimal
+        expression:
+          sql: debit_amount
+      - name: credit_amount
+        datatype: Decimal
+        expression:
+          sql: credit_amount
+      - name: local_currency_amount
+        datatype: Decimal
+        expression:
+          sql: local_currency_amount
+    metrics:
+      - name: line_debit_sum
+        display_name: Line Debit Sum
+        datatype: Decimal
+        expression:
+          sql: SUM(GL_JOURNAL_LINES.debit_amount)
+      - name: line_credit_sum
+        display_name: Line Credit Sum
+        datatype: Decimal
+        expression:
+          sql: SUM(GL_JOURNAL_LINES.credit_amount)
+
+  - name: INTERCOMPANY_SETTLEMENTS
+    source: fin_erp_dw.ledger.intercompany_settlements
+    description: "Periodic intercompany balance settlements between affiliated legal entities."
+    primary_key: [sender_company_code, counterparty_company_code, period_code]
+    fields:
+      - name: sender_company_code
+        datatype: String
+        expression:
+          sql: sender_company_code
+      - name: counterparty_company_code
+        datatype: String
+        expression:
+          sql: counterparty_company_code
+      - name: period_code
+        datatype: String
+        expression:
+          sql: period_code
+      - name: settlement_amount
+        datatype: Decimal
+        expression:
+          sql: settlement_amount
+    metrics:
+      - name: intercompany_settlement_sum
+        display_name: Intercompany Settlement Volume
+        datatype: Decimal
+        expression:
+          sql: SUM(INTERCOMPANY_SETTLEMENTS.settlement_amount)
+
+  - name: PROFIT_CENTERS
+    source: fin_erp_dw.controlling.profit_centers
+    description: "Management-accounting profit responsibility centers."
+    primary_key: [profit_center_code]
+    fields:
+      - name: profit_center_code
+        datatype: String
+        expression:
+          sql: profit_center_code
+      - name: profit_center_name
+        datatype: String
+        expression:
+          sql: profit_center_name
+      - name: company_code
+        datatype: String
+        expression:
+          sql: company_code
+
+  - name: COST_CENTERS
+    source: fin_erp_dw.controlling.cost_centers
+    description: "Departmental cost centers rolling up to profit centers."
+    primary_key: [cost_center_code]
+    fields:
+      - name: cost_center_code
+        datatype: String
+        expression:
+          sql: cost_center_code
+      - name: cost_center_name
+        datatype: String
+        expression:
+          sql: cost_center_name
+      - name: company_code
+        datatype: String
+        expression:
+          sql: company_code
+      - name: profit_center_code
+        datatype: String
+        expression:
+          sql: profit_center_code
+
+  - name: COST_ELEMENTS
+    source: fin_erp_dw.controlling.cost_elements
+    description: "Primary and secondary controlling cost elements."
+    primary_key: [cost_element_code]
+    fields:
+      - name: cost_element_code
+        datatype: String
+        expression:
+          sql: cost_element_code
+      - name: cost_element_name
+        datatype: String
+        expression:
+          sql: cost_element_name
+      - name: account_number
+        datatype: String
+        expression:
+          sql: account_number
+      - name: is_variable_cost
+        datatype: Boolean
+        expression:
+          sql: is_variable_cost
+
+  - name: OVERHEAD_ALLOCATIONS
+    source: fin_erp_dw.controlling.overhead_allocations
+    description: "Assessment rules distributing shared-service cost center overhead to profit centers."
+    primary_key: [cost_center_code, profit_center_code]
+    fields:
+      - name: cost_center_code
+        datatype: String
+        expression:
+          sql: cost_center_code
+      - name: profit_center_code
+        datatype: String
+        expression:
+          sql: profit_center_code
+      - name: allocation_weight_pct
+        datatype: Decimal
+        expression:
+          sql: allocation_weight_pct
+
+  - name: COST_CENTER_BUDGETS
+    source: fin_erp_dw.controlling.cost_center_budgets
+    description: "Periodic cost center budget envelopes, actuals, and open commitments."
+    primary_key: [cost_center_code, period_code]
+    fields:
+      - name: cost_center_code
+        datatype: String
+        expression:
+          sql: cost_center_code
+      - name: period_code
+        datatype: String
+        expression:
+          sql: period_code
+      - name: budget_scenario
+        datatype: String
+        expression:
+          sql: budget_scenario
+      - name: planned_amount
+        datatype: Decimal
+        expression:
+          sql: planned_amount
+      - name: actual_amount
+        datatype: Decimal
+        expression:
+          sql: actual_amount
+      - name: committed_amount
+        datatype: Decimal
+        expression:
+          sql: committed_amount
+      - name: is_over_budget
+        datatype: Boolean
+        expression:
+          sql: is_over_budget
+    metrics:
+      - name: planned_spend_sum
+        display_name: Planned Cost Center Spend
+        datatype: Decimal
+        expression:
+          sql: SUM(COST_CENTER_BUDGETS.planned_amount)
+      - name: actual_spend_sum
+        display_name: Actual Cost Center Spend
+        datatype: Decimal
+        expression:
+          sql: SUM(COST_CENTER_BUDGETS.actual_amount)
+
+  - name: STATEMENT_LINES
+    source: fin_erp_dw.reporting.statement_lines
+    description: "Statutory financial statement presentation lines."
+    primary_key: [line_code]
+    fields:
+      - name: line_code
+        datatype: String
+        expression:
+          sql: line_code
+      - name: line_label
+        datatype: String
+        expression:
+          sql: line_label
+      - name: statement_type
+        datatype: String
+        expression:
+          sql: statement_type
+
+  - name: PROFITABILITY_FACTS
+    source: fin_erp_dw.reporting.profitability_facts
+    description: "Periodic management margin waterfall facts per profit center."
+    primary_key: [profit_center_code, period_code]
+    fields:
+      - name: profit_center_code
+        datatype: String
+        expression:
+          sql: profit_center_code
+      - name: period_code
+        datatype: String
+        expression:
+          sql: period_code
+      - name: reporting_currency
+        datatype: String
+        expression:
+          sql: reporting_currency
+      - name: gross_revenue
+        datatype: Decimal
+        expression:
+          sql: gross_revenue
+      - name: sales_deductions
+        datatype: Decimal
+        expression:
+          sql: sales_deductions
+      - name: direct_cogs
+        datatype: Decimal
+        expression:
+          sql: direct_cogs
+      - name: gross_margin
+        datatype: Decimal
+        expression:
+          sql: gross_margin
+      - name: variable_selling_expense
+        datatype: Decimal
+        expression:
+          sql: variable_selling_expense
+      - name: contribution_margin
+        datatype: Decimal
+        expression:
+          sql: contribution_margin
+      - name: allocated_fixed_overhead
+        datatype: Decimal
+        expression:
+          sql: allocated_fixed_overhead
+      - name: operating_ebit
+        datatype: Decimal
+        expression:
+          sql: operating_ebit
+      - name: gross_margin_pct
+        datatype: Decimal
+        expression:
+          sql: gross_margin_pct
+      - name: operating_margin_pct
+        datatype: Decimal
+        expression:
+          sql: operating_margin_pct
+      - name: is_audited
+        datatype: Boolean
+        expression:
+          sql: is_audited
+    metrics:
+      - name: ebit_sum
+        display_name: Operating EBIT Sum
+        datatype: Decimal
+        expression:
+          sql: SUM(PROFITABILITY_FACTS.operating_ebit)
+
+relationships:
+  - name: journal_header_to_entity
+    from: GL_JOURNAL_HEADERS
+    to: LEGAL_ENTITIES
+    from_columns: [company_code]
+    to_columns: [company_code]
+    cardinality: ManyToOne
+  - name: journal_header_to_period
+    from: GL_JOURNAL_HEADERS
+    to: FISCAL_PERIODS
+    from_columns: [period_code]
+    to_columns: [period_code]
+    cardinality: ManyToOne
+  - name: journal_header_to_lines
+    from: GL_JOURNAL_HEADERS
+    to: GL_JOURNAL_LINES
+    from_columns: [journal_number]
+    to_columns: [journal_number]
+    cardinality: OneToMany
+  - name: journal_line_to_account
+    from: GL_JOURNAL_LINES
+    to: GL_ACCOUNTS
+    from_columns: [account_number]
+    to_columns: [account_number]
+    cardinality: ManyToOne
+  - name: journal_line_to_cost_center
+    from: GL_JOURNAL_LINES
+    to: COST_CENTERS
+    from_columns: [cost_center_code]
+    to_columns: [cost_center_code]
+    cardinality: ManyToOne
+  - name: journal_line_to_profit_center
+    from: GL_JOURNAL_LINES
+    to: PROFIT_CENTERS
+    from_columns: [profit_center_code]
+    to_columns: [profit_center_code]
+    cardinality: ManyToOne
+  - name: journal_line_to_cost_element
+    from: GL_JOURNAL_LINES
+    to: COST_ELEMENTS
+    from_columns: [cost_element_code]
+    to_columns: [cost_element_code]
+    cardinality: ManyToOne
+  - name: ic_settlement_sender_entity
+    from: INTERCOMPANY_SETTLEMENTS
+    to: LEGAL_ENTITIES
+    from_columns: [sender_company_code]
+    to_columns: [company_code]
+    cardinality: ManyToOne
+  - name: ic_settlement_counterparty_entity
+    from: INTERCOMPANY_SETTLEMENTS
+    to: LEGAL_ENTITIES
+    from_columns: [counterparty_company_code]
+    to_columns: [company_code]
+    cardinality: ManyToOne
+  - name: profit_center_to_entity
+    from: PROFIT_CENTERS
+    to: LEGAL_ENTITIES
+    from_columns: [company_code]
+    to_columns: [company_code]
+    cardinality: ManyToOne
+  - name: cost_center_to_entity
+    from: COST_CENTERS
+    to: LEGAL_ENTITIES
+    from_columns: [company_code]
+    to_columns: [company_code]
+    cardinality: ManyToOne
+  - name: cost_center_to_profit_center
+    from: COST_CENTERS
+    to: PROFIT_CENTERS
+    from_columns: [profit_center_code]
+    to_columns: [profit_center_code]
+    cardinality: ManyToOne
+  - name: cost_element_to_gl_account
+    from: COST_ELEMENTS
+    to: GL_ACCOUNTS
+    from_columns: [account_number]
+    to_columns: [account_number]
+    cardinality: OneToOne
+  - name: overhead_alloc_to_cost_center
+    from: OVERHEAD_ALLOCATIONS
+    to: COST_CENTERS
+    from_columns: [cost_center_code]
+    to_columns: [cost_center_code]
+    cardinality: ManyToOne
+  - name: overhead_alloc_to_profit_center
+    from: OVERHEAD_ALLOCATIONS
+    to: PROFIT_CENTERS
+    from_columns: [profit_center_code]
+    to_columns: [profit_center_code]
+    cardinality: ManyToOne
+  - name: budget_to_cost_center
+    from: COST_CENTER_BUDGETS
+    to: COST_CENTERS
+    from_columns: [cost_center_code]
+    to_columns: [cost_center_code]
+    cardinality: ManyToOne
+  - name: budget_to_period
+    from: COST_CENTER_BUDGETS
+    to: FISCAL_PERIODS
+    from_columns: [period_code]
+    to_columns: [period_code]
+    cardinality: ManyToOne
+  - name: gl_account_to_statement_line
+    from: GL_ACCOUNTS
+    to: STATEMENT_LINES
+    from_columns: [statement_line_code]
+    to_columns: [line_code]
+    cardinality: ManyToOne
+  - name: profitability_to_profit_center
+    from: PROFITABILITY_FACTS
+    to: PROFIT_CENTERS
+    from_columns: [profit_center_code]
+    to_columns: [profit_center_code]
+    cardinality: ManyToOne
+  - name: profitability_to_period
+    from: PROFITABILITY_FACTS
+    to: FISCAL_PERIODS
+    from_columns: [period_code]
+    to_columns: [period_code]
+    cardinality: ManyToOne
+
+metrics:
+  - name: total_debits
+    display_name: Total Ledger Debits
+    description: "Sum of all posted debit amounts across general ledger journal lines."
+    datatype: Decimal
+    extended_metadata:
+      desired_direction: neutral
+      group_labels: [Ledger Integrity]
+    expression:
+      sql: AGG(GL_JOURNAL_LINES.line_debit_sum)
+  - name: total_credits
+    display_name: Total Ledger Credits
+    description: "Sum of all posted credit amounts across general ledger journal lines."
+    datatype: Decimal
+    extended_metadata:
+      desired_direction: neutral
+      group_labels: [Ledger Integrity]
+    expression:
+      sql: AGG(GL_JOURNAL_LINES.line_credit_sum)
+  - name: gross_revenue_total
+    display_name: Total Gross Revenue
+    description: "Consolidated gross top-line revenue before rebates and allowances."
+    datatype: Decimal
+    extended_metadata:
+      desired_direction: higher_is_better
+      group_labels: [Margin Waterfall]
+    expression:
+      sql: SUM(PROFITABILITY_FACTS.gross_revenue)
+  - name: direct_cogs_total
+    display_name: Total Direct COGS
+    description: "Direct manufacturing and procurement cost of goods sold."
+    datatype: Decimal
+    extended_metadata:
+      desired_direction: lower_is_better
+      group_labels: [Margin Waterfall]
+    expression:
+      sql: SUM(PROFITABILITY_FACTS.direct_cogs)
+  - name: gross_margin_total
+    display_name: Total Gross Margin
+    description: "Net revenue (gross revenue less sales deductions) minus direct cost of goods sold."
+    datatype: Decimal
+    extended_metadata:
+      desired_direction: higher_is_better
+      group_labels: [Margin Waterfall]
+    expression:
+      sql: SUM(PROFITABILITY_FACTS.gross_revenue) - SUM(PROFITABILITY_FACTS.sales_deductions) - SUM(PROFITABILITY_FACTS.direct_cogs)
+  - name: contribution_margin_total
+    display_name: Total Contribution Margin
+    description: "Gross margin less variable selling, fulfillment, and commission expenses."
+    datatype: Decimal
+    extended_metadata:
+      desired_direction: higher_is_better
+      group_labels: [Margin Waterfall]
+    expression:
+      sql: SUM(PROFITABILITY_FACTS.gross_margin) - SUM(PROFITABILITY_FACTS.variable_selling_expense)
+  - name: allocated_overhead_total
+    display_name: Total Allocated Overhead
+    description: "Shared-service fixed overhead absorbed by profit centers."
+    datatype: Decimal
+    extended_metadata:
+      desired_direction: lower_is_better
+      group_labels: [Margin Waterfall]
+    expression:
+      sql: SUM(PROFITABILITY_FACTS.allocated_fixed_overhead)
+  - name: operating_ebit_total
+    display_name: Total Operating EBIT
+    description: "Operating earnings before interest and taxes after full overhead absorption."
+    datatype: Decimal
+    extended_metadata:
+      desired_direction: higher_is_better
+      group_labels: [Margin Waterfall]
+    expression:
+      sql: AGG(PROFITABILITY_FACTS.ebit_sum)
+  - name: budget_planned_total
+    display_name: Total Planned Budget
+    description: "Authorized cost center budget envelope across fiscal periods."
+    datatype: Decimal
+    extended_metadata:
+      desired_direction: neutral
+      group_labels: [Budget Controlling]
+    expression:
+      sql: AGG(COST_CENTER_BUDGETS.planned_spend_sum)
+  - name: budget_actual_total
+    display_name: Total Actual Spend
+    description: "Actual posted cost center expenditure across fiscal periods."
+    datatype: Decimal
+    extended_metadata:
+      desired_direction: lower_is_better
+      group_labels: [Budget Controlling]
+    expression:
+      sql: AGG(COST_CENTER_BUDGETS.actual_spend_sum)
+  - name: budget_variance_amount
+    display_name: Budget Variance (Favorable / Unfavorable)
+    description: "Remaining budget headroom calculated as planned spend minus actual spend."
+    datatype: Decimal
+    extended_metadata:
+      desired_direction: higher_is_better
+      group_labels: [Budget Controlling]
+    expression:
+      sql: AGG(COST_CENTER_BUDGETS.planned_spend_sum) - AGG(COST_CENTER_BUDGETS.actual_spend_sum)

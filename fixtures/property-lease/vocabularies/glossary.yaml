@@ -1,0 +1,37 @@
+version: 0.6.0
+terms:
+  - term: Asset
+    concept: property.asset.asset
+    definition: An item that can be leased for a specified term.
+    synonyms: [Leased Item]
+    status: curated
+  - term: Category
+    concept: property.asset.category
+    definition: A classification of assets by function.
+    synonyms: [Asset Class]
+    status: curated
+  - term: Asset Unit
+    concept: property.asset.unit
+    definition: A separately identifiable unit of an asset.
+    synonyms: [Resource, Individual Unit]
+    status: curated
+  - term: Asset ID
+    concept: property.asset.asset
+    relationship: asset_id
+    definition: A unique identifier for an asset.
+    synonyms: [Asset Identifier]
+    status: curated
+  - term: Lease Agreement
+    concept: property.lease.lease
+    definition: Contractual agreement granting a lessee the right to use an asset in exchange for rent.
+    synonyms: [Lease]
+    status: curated
+  - term: Contracted Rent
+    concept: property.lease.rent
+    definition: Contracted base-rent obligation entry under a lease agreement.
+    synonyms: [Base Rent, Recurring Payment]
+    status: curated
+  - term: Legal Entity
+    concept: property.account.legal_entity
+    definition: Registered legal person capable of contracting in its own name.
+    status: curated

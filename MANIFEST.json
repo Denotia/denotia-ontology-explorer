@@ -1,0 +1,166 @@
+{
+  "package": "denotia-ontology-explorer-spec",
+  "version": "2.3.0",
+  "files": [
+    {
+      "path": ".github/agents/core-compiler.agent.md",
+      "sha256": "98630210d1e5a07585de6efe014e9af89258b738e7903bb8ae0f29931589e03d"
+    },
+    {
+      "path": ".github/agents/qa-verifier.agent.md",
+      "sha256": "6e062f483e82076de7fe103b6d963557dfef7c304077c7a8d779b1b106050bd2"
+    },
+    {
+      "path": ".github/agents/ui-workbench.agent.md",
+      "sha256": "231067a4f93c1029771d8da9732d36ad16c4fbd926164e6691abe09049481ff0"
+    },
+    {
+      "path": ".github/copilot-instructions.md",
+      "sha256": "28ca31e5d30bd0ab359bf34f3aae702d7664a8b27bb8011feccb7bb60e285b09"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "sha256": "eee2bf634baf766c88174a2c790c3c1196efa8b69a8f0f0c368ebfcfebfb78fa"
+    },
+    {
+      "path": ".github/workflows/pages.yml",
+      "sha256": "89f37922d8c700f0835501cfa046c3207156e833b4c097da839a874ad4c547f9"
+    },
+    {
+      "path": "acceptance/business-lineage.feature",
+      "sha256": "8695839a1832649d83f0d8b5e04dc25a1e1653ed87b0fb17a7402b754b0f510d"
+    },
+    {
+      "path": "acceptance/concept-navigation.feature",
+      "sha256": "26180538bce120b97e6a0afd54d50541f1e690c14997a440d64a9e932592902d"
+    },
+    {
+      "path": "acceptance/profiles-vocabularies-derivations.feature",
+      "sha256": "74324d17c39ad0434754cd3e853d30ecf61f97fc9b60c02dfc0c6519cfb86a05"
+    },
+    {
+      "path": "acceptance/search.feature",
+      "sha256": "b84edd15d5b89e9bbcfc27a5849966ae19750121adbfc44605ab61202cabd570"
+    },
+    {
+      "path": "acceptance/validation-and-import.feature",
+      "sha256": "5f96b543a09b57411e96150eb6d24b9f25ee6da362bf0f13aac1a943824e1839"
+    },
+    {
+      "path": "adr/ADR-001-local-first.md",
+      "sha256": "4ac155a547f3fbd0f87d610418b7d3dfc124cafddc4c3095d57f24dd9a6d1033"
+    },
+    {
+      "path": "adr/ADR-002-lossless-canonical-graph.md",
+      "sha256": "f782b0fccd831975b30ba4fbfed7917954769343e77c5a66624549de6901166f"
+    },
+    {
+      "path": "adr/ADR-003-graph-plus-table.md",
+      "sha256": "a49bf092282111cf31da38f2566f495f9360f24717362bbe8cc70d9609a49a7f"
+    },
+    {
+      "path": "adr/ADR-004-three-layer-semantic-projection.md",
+      "sha256": "afe48bdfe984c1b6d1093e0fffa2b3e68cf693ebe67fe155f6e665c68fec2a93"
+    },
+    {
+      "path": "adr/ADR-005-modular-package-boundaries.md",
+      "sha256": "641065ff571b8b910294fc7d6fd4d159fa30d4e0706773d359acffa81aae0a3f"
+    },
+    {
+      "path": "adr/ADR-006-graph-first-spatial-workbench.md",
+      "sha256": "4340eb63b682417ff7a33cdfa2fb70c23ff37b9701eb055efcda2308c5bda14d"
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "7ff2bd0086a4528d9527762eeeed828297f19b0485773190694cbb33167d6c97"
+    },
+    {
+      "path": "backlog/mvp.yaml",
+      "sha256": "979b6741e672366fb345da071810f42f6747fb5cb1641001471ebcdec59affeb"
+    },
+    {
+      "path": "contracts/canonical-model.schema.json",
+      "sha256": "f823b18bf51b3de22a35c09ce3c77fde168cbcba8d7e4d17caa9278eb8a9d655"
+    },
+    {
+      "path": "contracts/conversion-report.schema.json",
+      "sha256": "3a049626f44f91f15ba0ebc452d1ba2ddd3f0b7c20b684ca6be1c6f9ce4f9788"
+    },
+    {
+      "path": "contracts/performance-budgets.json",
+      "sha256": "4b31cd48c620582a5b455bbc410450493939ccb9d5a6c5574a64794e57c5562c"
+    },
+    {
+      "path": "contracts/projection-result.schema.json",
+      "sha256": "e7138fd0c5245e52382dd687fca26fcdd548381406569d4497f8f492ea85a4eb"
+    },
+    {
+      "path": "contracts/search-result.schema.json",
+      "sha256": "9bebdf7a35b828fcc6291f6a4bf2e66acc8c7d784178d8494fc46d7a44abfb7a"
+    },
+    {
+      "path": "contracts/semantic-diff.schema.json",
+      "sha256": "c05b3afcbfc896c88fa4f93c84523cdf3d2a0ef9077fc5ae293ac3809d8ef8cf"
+    },
+    {
+      "path": "contracts/worker-protocol.schema.json",
+      "sha256": "abe0e0b7cba29a82f6c8eab107fc036a4e9e06417b3ff380ccc381a4076cb659"
+    },
+    {
+      "path": "docs/cli.md",
+      "sha256": "b796a8d87217c63da301d4d25e91842935d82ad17f9a0c37ceefbf5656b2ab7e"
+    },
+    {
+      "path": "docs/getting-started.md",
+      "sha256": "71503aeb005fafc6ba009a2dbcdaa815757a9b9bff194aaf3ea2f13f4fd93f3f"
+    },
+    {
+      "path": "docs/README.md",
+      "sha256": "77d18af83a4f4dab64e4309d44d50ff80c9143af5efbf20c89b7f584fd102279"
+    },
+    {
+      "path": "README.md",
+      "sha256": "411116ca762cb8d6102655ddf0517b460ec7c115aa68656e4ce22140be01f9de"
+    },
+    {
+      "path": "spec/00-product-spec.md",
+      "sha256": "812d79c836b274eefccd9a12ae6e5d3d7b5771c90d0adc3a6a69658234e5849d"
+    },
+    {
+      "path": "spec/01-domain-model.md",
+      "sha256": "244be05a514416d94de01a3852c09f2dd0bdc9041629556a91c8cc37f29cc270"
+    },
+    {
+      "path": "spec/02-ux-spec.md",
+      "sha256": "a25be6e8ff6d71bfffd4a2aa8e56dc9cc4c68710599ca09f604e6038e3883888"
+    },
+    {
+      "path": "spec/03-architecture.md",
+      "sha256": "61dc13aae4335833364cbb282cac1d9416076c3a27888e12df21d4ae1ce56634"
+    },
+    {
+      "path": "spec/04-search-and-ranking.md",
+      "sha256": "af7d851a6fc161661010e4778f99f864dd335e660aaa9fd6676aebcb1c73a4f6"
+    },
+    {
+      "path": "spec/05-validation-and-import.md",
+      "sha256": "bf56a0c5f10e3b190c4502777144182881526a62f29c0cef4890e2cde7bdd185"
+    },
+    {
+      "path": "spec/06-testing-strategy.md",
+      "sha256": "6375f0cc810b0566276ff8716997ea9fdec6863c6474f6b45acd112213150420"
+    },
+    {
+      "path": "spec/07-local-converters.md",
+      "sha256": "280c61793759f6ad88a4a0818a86b9107d48b5ef22c49b77a6ea15f6a9404590"
+    },
+    {
+      "path": "spec/08-ui-design-system-and-graph-workbench.md",
+      "sha256": "f3647b9f3ede94ce8012b01277db79bb2a9f4d05d06b39071362c30bf9c5ec3c"
+    },
+    {
+      "path": "TRACEABILITY.md",
+      "sha256": "c0dbcd87400bb57b12e3047e16f24cca23f9665af2df6f7cb49b32910e8a6d45"
+    }
+  ]
+}

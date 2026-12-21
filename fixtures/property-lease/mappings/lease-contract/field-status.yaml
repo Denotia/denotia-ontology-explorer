@@ -1,0 +1,24 @@
+- source: ossie.business_field_catalog.parties_and_identity
+  source_field: lessee_legal_name
+  status: MAPPED
+  concept: property.lease.lease
+  relationship: lessee_legal_entity.legal_name
+  notes: Exact legal lessee name and legal form as stated in executed contract documents.
+- source: ossie.business_field_catalog.parties_and_identity
+  source_field: party_registration_identifier
+  status: ENRICHMENT_INPUT
+  concept: null
+  relationship: null
+  notes: Combined registration string (NIP/KRS/REGON) retained for entity resolution into legal_entity_registration.
+- source: ossie.business_field_catalog.lease_identity
+  source_field: lease_category
+  status: IGNORED
+  concept: null
+  relationship: null
+  notes: Retired field that conflated permitted use with lease activity.
+- source: ossie.business_field_catalog.lease_identity
+  source_field: usage_category
+  status: MAPPED
+  concept: property.lease.lease_resource
+  relationship: permitted_use
+  notes: Maps the permitted use of each leased resource.

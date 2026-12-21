@@ -1,0 +1,9 @@
+version: "0.3.0.dev0"
+name: invalid_identify_by
+ontology:
+  - concept: OrderItem
+    type: EntityType
+    identify_by: [non_existent_key, active_flag]
+    relationships:
+      - name: active_flag
+        verbalizes: ["{OrderItem} is active"]

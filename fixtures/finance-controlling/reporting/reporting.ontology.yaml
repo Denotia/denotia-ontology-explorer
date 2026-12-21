@@ -1,0 +1,141 @@
+version: "0.3.0.dev0"
+name: finance_reporting
+description: >-
+  Financial Statement and Management Profitability Reporting ontology covering
+  financial statement disclosure lines and multi-step profit-center margin
+  waterfalls (Gross Margin, Contribution Margin, and Operating EBIT).
+ontology:
+  - concept: StatementLineCode
+    type: ValueType
+    description: "Hierarchical line code within a statutory financial statement schedule."
+    extends: [String]
+
+  - concept: StatementTypeCode
+    type: ValueType
+    description: "Financial statement schedule type (INCOME_STATEMENT, BALANCE_SHEET, CASH_FLOW)."
+    extends: [String]
+
+  - concept: MarginPercentage
+    type: ValueType
+    description: "Profitability ratio expressed in percentage points (parts per hundred)."
+    extends: [Decimal]
+
+  - concept: FinancialStatementLine
+    type: EntityType
+    description: "Presentation line item on a Balance Sheet, Income Statement (P&L), or Cash Flow Statement."
+    identify_by: [line_code]
+    relationships:
+      - name: line_code
+        roles:
+          - concept: StatementLineCode
+        multiplicity: OneToOne
+        verbalizes:
+          - "{FinancialStatementLine} is identified by {StatementLineCode}"
+      - name: line_label
+        roles:
+          - concept: String
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{FinancialStatementLine} displays label {String}"
+      - name: statement_type
+        roles:
+          - concept: StatementTypeCode
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{FinancialStatementLine} appears on statement {StatementTypeCode}"
+      - name: maps_gl_account
+        description: "Many-to-many rollup binding GL accounts into statutory financial statement lines."
+        roles:
+          - concept: GlAccount
+        verbalizes:
+          - "{FinancialStatementLine} aggregates balances from {GlAccount}"
+
+  - concept: ProfitabilityReport
+    type: EntityType
+    description: >-
+      Periodic management profitability waterfall per ProfitCenter and FiscalPeriod,
+      stepping from Gross Revenue through Gross Margin and Contribution Margin to Operating EBIT.
+    identify_by: [profit_center, fiscal_period]
+    relationships:
+      - name: profit_center
+        roles:
+          - concept: ProfitCenter
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{ProfitabilityReport} measures {ProfitCenter}"
+      - name: fiscal_period
+        roles:
+          - concept: FiscalPeriod
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{ProfitabilityReport} covers {FiscalPeriod}"
+      - name: reporting_currency
+        roles:
+          - concept: CurrencyCode
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{ProfitabilityReport} is stated in {CurrencyCode}"
+      - name: gross_revenue
+        roles:
+          - concept: PostingAmount
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{ProfitabilityReport} reports gross revenue of {PostingAmount}"
+      - name: sales_deductions
+        roles:
+          - concept: PostingAmount
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{ProfitabilityReport} deducts rebates and allowances of {PostingAmount}"
+      - name: direct_cogs
+        roles:
+          - concept: PostingAmount
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{ProfitabilityReport} incurs direct cost of goods sold of {PostingAmount}"
+      - name: gross_margin
+        roles:
+          - concept: PostingAmount
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{ProfitabilityReport} yields gross margin of {PostingAmount}"
+      - name: variable_selling_expense
+        roles:
+          - concept: PostingAmount
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{ProfitabilityReport} incurs variable selling expense of {PostingAmount}"
+      - name: contribution_margin
+        roles:
+          - concept: PostingAmount
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{ProfitabilityReport} achieves contribution margin of {PostingAmount}"
+      - name: allocated_fixed_overhead
+        roles:
+          - concept: PostingAmount
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{ProfitabilityReport} absorbs allocated fixed overhead of {PostingAmount}"
+      - name: operating_ebit
+        roles:
+          - concept: PostingAmount
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{ProfitabilityReport} delivers operating EBIT of {PostingAmount}"
+      - name: gross_margin_pct
+        roles:
+          - concept: MarginPercentage
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{ProfitabilityReport} realizes gross margin ratio {MarginPercentage}"
+      - name: operating_margin_pct
+        roles:
+          - concept: MarginPercentage
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{ProfitabilityReport} realizes operating margin ratio {MarginPercentage}"
+      - name: audited
+        description: "Unary flag confirming the period profitability report passed external statutory audit."
+        verbalizes:
+          - "{ProfitabilityReport} is signed off by external audit"

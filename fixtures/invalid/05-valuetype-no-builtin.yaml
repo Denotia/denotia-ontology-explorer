@@ -1,0 +1,8 @@
+version: "0.3.0.dev0"
+name: invalid_valuetype_base
+ontology:
+  - concept: Customer
+    type: EntityType
+  - concept: BadCode
+    type: ValueType
+    extends: [Customer]

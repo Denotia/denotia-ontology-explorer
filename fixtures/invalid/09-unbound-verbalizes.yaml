@@ -1,0 +1,8 @@
+version: "0.3.0.dev0"
+name: unbound_verbalizes_ontology
+ontology:
+  - concept: Flight
+    type: EntityType
+    relationships:
+      - name: canceled
+        verbalizes: ["{Flight} was canceled at {Airport}"]

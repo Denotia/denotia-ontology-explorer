@@ -1,0 +1,118 @@
+registry_id: retail.derivations.metrics
+version: "0.1.0"
+status: descriptive_non_executable
+description: >-
+  Descriptive governance catalog of omnichannel retail and e-commerce semantic derivations.
+  Formulas document canonical business definitions across inventory, clickstream, and finance
+  without claiming executable SQL equivalence.
+derivations:
+  - id: retail.drv.available_to_promise_stock
+    name: Available-to-Promise (ATP) Sellable Stock
+    portability: portable_arithmetic
+    source_method_refs: [INV-ATP-001]
+    output:
+      concept: StockPosition
+      value_type_or_entity: UnitQuantity
+    inputs:
+      - concept: StockPosition
+        relationship: on_hand_qty
+        role: physical_on_hand_units
+      - concept: StockPosition
+        relationship: reserved_qty
+        role: allocated_open_order_units
+    formula_description: >-
+      available_to_promise_qty = MAX(0, StockPosition.on_hand_qty - StockPosition.reserved_qty)
+    unit_and_scale_rules:
+      - Both on_hand_qty and reserved_qty must be expressed in identical sellable discrete SKU units (UnitQuantity).
+    conditions_and_guards:
+      - Exclude quarantined or damaged-return bins not yet cleared via RefundSettlement.restocked.
+
+  - id: retail.drv.net_merchandise_revenue
+    name: Realized Net Merchandise Revenue
+    portability: portable_arithmetic
+    source_method_refs: [FIN-REV-002]
+    output:
+      concept: CustomerOrder
+      relationship: net_amount
+      value_type_or_entity: MoneyAmount
+    inputs:
+      - concept: CustomerOrder
+        relationship: gross_amount
+        role: gross_merchandise_value
+      - concept: OrderLine
+        relationship: line_discount
+        role: promotional_and_markdown_discounts
+      - concept: RefundSettlement
+        relationship: refund_amount
+        role: settled_customer_refunds
+    formula_description: >-
+      realized_net_merchandise_revenue = CustomerOrder.gross_amount - SUM(OrderLine.line_discount) - SUM(RefundSettlement.refund_amount)
+    unit_and_scale_rules:
+      - All monetary terms must share the identical ISO 4217 CurrencyCode stated on CustomerOrder.currency; exclude indirect tax_amount and shipping_fee.
+    conditions_and_guards:
+      - Aggregate across orders only after FX translation using governed treasury accounting rates.
+
+  - id: retail.drv.contribution_margin_after_cogs_and_fees
+    name: E-Commerce Contribution Margin (CM1)
+    portability: conditional_accounting
+    source_method_refs: [FIN-CM1-003]
+    output:
+      concept: CustomerOrder
+      value_type_or_entity: MoneyAmount
+    inputs:
+      - concept: CustomerOrder
+        relationship: net_amount
+        role: net_order_merchandise_amount
+      - concept: CustomerOrder
+        relationship: shipping_fee
+        role: shipping_fee_revenue
+      - concept: RefundSettlement
+        relationship: refund_amount
+        role: customer_refund_reversals
+      - concept: OrderLine
+        relationship: ordered_qty
+        role: fulfilled_line_units
+      - concept: OrderLine
+        relationship: unit_cogs
+        role: landed_unit_cogs
+      - concept: PaymentTransaction
+        relationship: gateway_fee
+        role: payment_gateway_processing_fees
+    formula_description: >-
+      contribution_margin = CustomerOrder.net_amount + CustomerOrder.shipping_fee
+      - SUM(RefundSettlement.refund_amount)
+      - SUM(OrderLine.ordered_qty * OrderLine.unit_cogs)
+      - SUM(PaymentTransaction.gateway_fee)
+    unit_and_scale_rules:
+      - Preserve exact base-10 Decimal precision prior to reporting-currency rounding.
+    conditions_and_guards:
+      - Include PaymentTransaction.gateway_fee only for captured transactions (PaymentTransaction.captured).
+
+  - id: retail.drv.session_conversion_attribution
+    name: Last-Session Checkout Conversion Attribution
+    portability: conditional_attribution
+    source_method_refs: [WEB-ATTR-004]
+    output:
+      concept: CustomerOrder
+      relationship: attributed_session
+      value_type_or_entity: WebSession
+    inputs:
+      - concept: WebSession
+        relationship: started_at
+        role: session_entry_timestamp
+      - concept: ShoppingCart
+        relationship: session
+        role: active_cart_session
+      - concept: CustomerOrder
+        relationship: ordered_at
+        role: order_submission_timestamp
+      - concept: CustomerOrder
+        relationship: placed_by
+        role: authenticated_customer
+    formula_description: >-
+      Bind CustomerOrder.attributed_session to the active checkout WebSession owning the
+      converting ShoppingCart where WebSession.started_at <= CustomerOrder.ordered_at.
+    unit_and_scale_rules:
+      - Compare all EventTimestamp values in normalized UTC instants.
+    conditions_and_guards:
+      - Do not fabricate a synthetic WebSession for offline POS or call-center orders lacking clickstream telemetry.

@@ -1,0 +1,148 @@
+version: "0.3.0.dev0"
+name: banking_payments
+description: >-
+  Domestic and cross-border payment execution ontology covering ISO 20022 payment
+  instructions across SEPA, SWIFT, ACH, and card rails, pre-settlement watchlist
+  screenings, correspondent wires, and AML surveillance alerts.
+requires:
+  - COUNT[PaymentInstruction] > 0
+ontology:
+  - concept: PaymentInstructionId
+    type: ValueType
+    description: End-to-end unique payment instruction identifier (such as an ISO 20022 UETR or clearing reference).
+    extends: [String]
+  - concept: PaymentRailCode
+    type: ValueType
+    description: Clearing and settlement rail code (SEPA_INST, SWIFT_MX, DOMESTIC_ACH, CARD_NETWORK).
+    extends: [String]
+  - concept: SettlementTime
+    type: ValueType
+    description: Timestamp recording payment clearing settlement or pre-settlement sanctions screening execution.
+    extends: [DateTime]
+  - concept: AlertId
+    type: ValueType
+    description: Unique compliance case identifier for an anti-money-laundering or sanctions alert.
+    extends: [String]
+  - concept: WatchlistCode
+    type: ValueType
+    description: Identifier of the sanctions or AML watchlist screened against (e.g., OFAC_SDN, EU_FSL, UN_SC).
+    extends: [String]
+
+  - concept: PaymentInstruction
+    type: EntityType
+    description: Credit transfer, direct debit, wire, or card clearing instruction moving funds between bank accounts.
+    identify_by: [instruction_id]
+    relationships:
+      - name: instruction_id
+        description: Unique payment instruction identifier.
+        roles:
+          - concept: PaymentInstructionId
+        multiplicity: OneToOne
+        verbalizes:
+          - "{PaymentInstruction} is identified by {PaymentInstructionId}"
+      - name: debtor_account
+        description: Originating bank account debited by the payment instruction.
+        roles:
+          - concept: BankAccount
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{PaymentInstruction} debits debtor account {BankAccount}"
+      - name: creditor_account
+        description: Beneficiary bank account credited by the payment instruction.
+        roles:
+          - concept: BankAccount
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{PaymentInstruction} credits creditor account {BankAccount}"
+      - name: instructed_amount
+        description: Gross monetary transfer amount instructed by the payer.
+        roles:
+          - concept: MonetaryBalance
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{PaymentInstruction} transfers instructed amount {MonetaryBalance}"
+      - name: currency
+        description: ISO 4217 currency of the instructed transfer amount.
+        roles:
+          - concept: CurrencyCode
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{PaymentInstruction} is denominated in {CurrencyCode}"
+      - name: payment_rail
+        description: Payment clearing rail through which the instruction executes.
+        roles:
+          - concept: PaymentRailCode
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{PaymentInstruction} executes over {PaymentRailCode}"
+      - name: settled_at
+        description: Timestamp when final interbank or internal ledger settlement completed.
+        roles:
+          - concept: SettlementTime
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{PaymentInstruction} settled at {SettlementTime}"
+      - name: correspondent_bic
+        description: Intermediary correspondent bank BIC used for cross-border wire routing.
+        roles:
+          - concept: BicCode
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{PaymentInstruction} routes via correspondent {BicCode}"
+      - name: sanctions_cleared
+        description: Confirms mandatory sanctions screening passed prior to settlement release.
+        verbalizes:
+          - "{PaymentInstruction} passed pre-settlement sanctions screening"
+      - name: screened_against_watchlist_at
+        description: Ternary audit fact recording which sanctions watchlist screened the instruction and when.
+        roles:
+          - concept: WatchlistCode
+          - concept: SettlementTime
+        verbalizes:
+          - "{PaymentInstruction} was screened against {WatchlistCode} at {SettlementTime}"
+
+  - concept: CrossBorderWire
+    type: EntityType
+    description: Payment instruction routed internationally via a correspondent bank BIC.
+    extends: [PaymentInstruction]
+    identify_by: [instruction_id]
+    derived_by:
+      - EXISTS ( PaymentInstruction.correspondent_bic )
+
+  - concept: AmlAlert
+    type: EntityType
+    description: Compliance surveillance alert raised by transaction monitoring or sanctions watchlist screening.
+    identify_by: [alert_id]
+    relationships:
+      - name: alert_id
+        description: Unique compliance alert identifier.
+        roles:
+          - concept: AlertId
+        multiplicity: OneToOne
+        verbalizes:
+          - "{AmlAlert} is identified by {AlertId}"
+      - name: triggering_instruction
+        description: Payment instruction whose screening or behavioral rule triggered the alert.
+        roles:
+          - concept: PaymentInstruction
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{AmlAlert} is triggered by {PaymentInstruction}"
+      - name: subject_party
+        description: Customer or counterparty under compliance review for the alert.
+        roles:
+          - concept: BankingParty
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{AmlAlert} investigates subject {BankingParty}"
+      - name: matched_watchlist
+        description: Sanctions or PEP watchlist code associated with the alert hit.
+        roles:
+          - concept: WatchlistCode
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{AmlAlert} matched watchlist {WatchlistCode}"
+      - name: escalated_to_sar
+        description: Indicates compliance investigation escalated the alert to a regulatory Suspicious Activity Report.
+        verbalizes:
+          - "{AmlAlert} was escalated to a suspicious activity report"
