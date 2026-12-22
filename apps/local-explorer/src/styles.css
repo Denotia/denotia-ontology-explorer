@@ -452,7 +452,7 @@ input:focus-visible {
 .ose-hud-bar button:hover, .ose-hud-bar summary:hover { background: var(--ose-hud-pill-hover); }
 .ose-hud-bar button[aria-pressed="true"] { background: var(--ose-hud-pill-active); color: white; }
 .ose-hud-bar [aria-label="View mode"] { padding-inline-end: .3rem; border-inline-end: 1px solid var(--ose-hud-border); }
-.ose-hud-bar summary { padding: .2rem .45rem; border-radius: 6px; cursor: pointer; white-space: nowrap; }
+.ose-hud-bar summary { display: inline-flex; align-items: center; min-height: 28px; padding: .2rem .45rem; border-radius: 6px; cursor: pointer; white-space: nowrap; }
 .ose-hud-bar label { display: inline-flex; align-items: center; gap: .25rem; white-space: nowrap; }
 .ose-hud-bar input[type="range"] { width: 4.5rem; }
 .ose-hud-top-left { top: .65rem; left: .65rem; max-width: calc(40% - 1rem); max-height: 45%; flex-wrap: wrap; overflow: auto; }

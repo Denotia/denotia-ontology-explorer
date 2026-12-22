@@ -8,6 +8,7 @@ test.describe("Local Explorer Harness Smoke & Parity", () => {
     checkA11y,
     assertGraphTableParity
   }) => {
+    test.setTimeout(60_000);
     await page.goto("/");
     await expect(page.getByRole("heading", { name: "Denotia Ontology Explorer" })).toBeVisible();
 

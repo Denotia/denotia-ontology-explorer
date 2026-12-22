@@ -25,7 +25,6 @@ import {
 import { exportAgentContextBundle } from "@denotia/converters-local";
 import { WorkspaceReport, downloadArtifact } from "./workspace-report.js";
 export { downloadArtifact } from "./workspace-report.js";
-import { GraphStage } from "./graph-stage.js";
 import { TechnicalDetail } from "./technical-detail.js";
 import { SearchPalette } from "./search-palette.js";
 import { ConceptDetail, CompanionPanel, type CompanionSection } from "./companion-panel.js";
@@ -46,6 +45,10 @@ export type { ExplorerWorkspaceClient, ActiveExplorerWorkspace } from "./explore
 const LazyConverterPanel = lazy(async () => {
   const module = await import("./converter-panel.js");
   return { default: module.ConverterPanel };
+});
+const LazyGraphStage = lazy(async () => {
+  const module = await import("./graph-stage.js");
+  return { default: module.GraphStage };
 });
 
 export function ConverterPanel(props: ConverterPanelProps): ReactElement {
@@ -602,7 +605,7 @@ export function ExplorerWorkbenchShell({
             {...(comparisonControls !== undefined ? {extraControls: comparisonControls} : {})}/>}
           {isConverter && <ConverterPanel graph={graph} focusIds={projection.nodes.map(n => n.id)}
             {...(converterExtension !== undefined ? {extraSection: converterExtension} : {})}/>}
-          {!isCompanion && !isComparison && !isConverter && workerProjection?.viewType===requestKind && <GraphStage graph={graph} projection={workerProjection} navigation={nav}/>}
+          {!isCompanion && !isComparison && !isConverter && workerProjection?.viewType===requestKind && <Suspense fallback={<p role="status">Loading graph workspace…</p>}><LazyGraphStage graph={graph} projection={workerProjection} navigation={nav}/></Suspense>}
         </section>
 
         <div className="ose-resize-divider" role="separator" aria-orientation="vertical" aria-label="Resize inspector"

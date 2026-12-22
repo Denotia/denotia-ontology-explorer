@@ -4,7 +4,7 @@ import {
   type CanonicalGraph, type ComparisonEvidence, type SemanticImpactClass
 } from "@denotia/core";
 import { ComparisonSwimlanes } from "./comparison-swimlanes.js";
-import { ViewModeToggle } from "./graph-stage.js";
+import { ViewModeToggle } from "./view-mode-toggle.js";
 import type { ExplorerRoute } from "./navigation.js";
 import { comparisonWorkspaceKey, ConceptComparisonTray } from "./comparison-tray.js";
 import { linkedComparisonIds } from "./comparison-link.js";
