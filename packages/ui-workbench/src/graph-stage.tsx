@@ -7,6 +7,7 @@ import { exportRows } from "./workspace-report.js";
 import type { CanvasThemeMode } from "./styles/cytoscape-theme.js";
 import { ELEMENT_KIND_SWATCHES, resolveDomainSwatch, resolveNodeVisualColor } from "./styles/cytoscape-theme.js";
 import { readSessionStorage, writeSessionStorage } from "./safe-storage.js";
+import { ViewModeToggle } from "./view-mode-toggle.js";
 import "./graph-stage.css";
 
 export interface GraphStageProps {
@@ -14,16 +15,6 @@ export interface GraphStageProps {
   /** The immutable worker projection for the shell's active screen, anchor, hop count and value toggle. */
   readonly projection:ProjectionResult;
   readonly navigation:ExplorerNavigation;
-}
-
-export function ViewModeToggle({view, onChange}: {
-  readonly view: ExplorerNavigation["route"]["view"];
-  readonly onChange: (view: ExplorerNavigation["route"]["view"]) => void;
-}): ReactElement {
-  return <div role="group" aria-label="View mode">
-    {(["graph","table","split"] as const).map(mode=><button type="button" key={mode} data-testid={`toggle-${mode}-view`}
-      aria-pressed={view===mode} onClick={()=>onChange(mode)}>{mode[0]!.toUpperCase()+mode.slice(1)}</button>)}
-  </div>;
 }
 
 export function GraphStage({graph,projection,navigation:nav}:GraphStageProps):ReactElement {
@@ -145,6 +136,10 @@ export function GraphStage({graph,projection,navigation:nav}:GraphStageProps):Re
               onChange={e=>nav.updateRoute({hops:Number(e.target.value) as 1|2|3})}/><output>{route.hops}</output></label>
             <label><input type="checkbox" checked={route.showValues} onChange={e=>nav.updateRoute({showValues:e.target.checked})}/>Values</label>
           </>}
+          <button type="button" onClick={()=>{
+            const next=canvasTheme==="dark" ? "light" : "dark";
+            writeSessionStorage("ose:canvas-theme",next);setCanvasTheme(next);
+          }}>{canvasTheme==="dark" ? "Light theme" : "Dark theme"}</button>
           <details className="ose-hud-menu"><summary>Export / Link</summary><div role="group" aria-label="Share and export graph">
             <button type="button" onClick={()=>void copyLink()}>Copy deep link</button>
             {(["svg","png"] as const).map(f=><button type="button" key={f} onClick={()=>void image(f)}>Export {f.toUpperCase()}</button>)}
@@ -153,10 +148,6 @@ export function GraphStage({graph,projection,navigation:nav}:GraphStageProps):Re
             {link && <label>Deep link <input readOnly value={link} onFocus={e=>e.target.select()}/></label>}
             <small role="status">{notice}</small>
           </div></details>
-          <button type="button" onClick={()=>{
-            const next=canvasTheme==="dark" ? "light" : "dark";
-            writeSessionStorage("ose:canvas-theme",next);setCanvasTheme(next);
-          }}>{canvasTheme==="dark" ? "Light theme" : "Dark theme"}</button>
         </div>
         <div className="ose-hud-bar ose-hud-bottom-left" role="group" aria-label="Viewport controls">
           <button type="button" aria-label="Zoom in" onClick={()=>canvas.current?.zoom(1.5)}>+</button>

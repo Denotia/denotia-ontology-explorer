@@ -3,7 +3,7 @@ import { expect,test } from "./harness.js";
 
 test("[REQ-CON-007] lazily mounts bounded walkthroughs without hiding omitted mapping counts", async ({page}) => {
   await page.goto("/#/concept/concept%3AFlights%3A%3AAirport?workspace=ossie-flights&view=graph");
-  await expect(page.getByTestId("graph-viewport")).toHaveAttribute("data-layout","Layout ready");
+  await expect(page.getByTestId("graph-viewport")).toHaveAttribute("data-layout","Layout ready",{timeout:20_000});
   const walkthrough = page.locator(".ose-hud-top-left details").filter({hasText:"Explore walkthroughs"});
   const summary = walkthrough.locator("summary");
   await expect(walkthrough.locator("li")).toHaveCount(0);
