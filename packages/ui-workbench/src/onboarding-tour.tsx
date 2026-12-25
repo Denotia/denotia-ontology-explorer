@@ -15,25 +15,25 @@ export const ONBOARDING_STORAGE_KEY = "ose:onboarding-seen";
 
 export const ONBOARDING_STEPS: readonly OnboardingStep[] = [
   {
-    id: "left-menu",
-    icon: "sidebar",
-    title: "Organized Left Menu",
-    body: "Switch workspaces and country profiles, navigate semantic views, or open governance tools from four structured sections. Collapse to an icon rail anytime.",
-    placement: "beside-rail"
-  },
-  {
-    id: "import-controls",
-    icon: "upload",
-    title: "Import Local or GitHub Models",
-    body: "Open the unified Import popup from the Workspace section—or drag YAML, JSON, or ZIP files anywhere into the window. Processing stays 100% in your browser.",
-    placement: "beside-rail"
-  },
-  {
     id: "graph-stage",
     icon: "concept",
-    title: "Color-Coded Spatial Graph & HUDs",
-    body: "Concepts, relationships, value types, datasets, and physical sources are color-coded by domain and kind. Use corner HUDs for Table/Split parity, hop depth, and color legends.",
+    title: "Start with a concept",
+    body: "Choose a circle in the graph to make it the focus. Its definition and evidence open in the inspector without leaving the workspace.",
     placement: "center-stage"
+  },
+  {
+    id: "right-inspector",
+    icon: "vocab",
+    title: "Follow the evidence",
+    body: "Read the selected concept's definition, relationships, rules, mappings, and exact source lines. Switch to Canonical IR when you need the normalized view.",
+    placement: "beside-inspector"
+  },
+  {
+    id: "left-menu",
+    icon: "sidebar",
+    title: "Move between semantic views",
+    body: "Use the left menu for concept exploration, lineage, mappings, governance, diagnostics, and comparisons.",
+    placement: "beside-rail"
   },
   {
     id: "global-search",
@@ -43,11 +43,11 @@ export const ONBOARDING_STEPS: readonly OnboardingStep[] = [
     placement: "below-topbar"
   },
   {
-    id: "right-inspector",
-    icon: "vocab",
-    title: "Provenance & Canonical IR Inspector",
-    body: "Click any node to inspect its exact YAML source lines, verbalizations, rules, and toggle between human-readable Definition and lossless Canonical IR.",
-    placement: "beside-inspector"
+    id: "import-controls",
+    icon: "upload",
+    title: "Bring in another workspace",
+    body: "Open Import—or drop YAML, JSON, or ZIP files anywhere in the window. Your files stay in the browser.",
+    placement: "beside-rail"
   }
 ];
 
@@ -68,6 +68,7 @@ export function OnboardingTour({
 
   useEffect(() => {
     if (!open) return;
+    cardRef.current?.focus();
     const onKey = (event: KeyboardEvent): void => {
       if (event.key === "Escape") {
         event.preventDefault();
@@ -78,18 +79,9 @@ export function OnboardingTour({
         onStepChange(stepIndex - 1);
       }
     };
-    const onPointerDown = (event: PointerEvent): void => {
-      const target = event.target;
-      if (!(target instanceof Element)) return;
-      if (cardRef.current?.contains(target)) return;
-      if (target.closest('[data-testid="open-tour-btn"]')) return;
-      onDismiss();
-    };
     window.addEventListener("keydown", onKey);
-    window.addEventListener("pointerdown", onPointerDown, true);
     return () => {
       window.removeEventListener("keydown", onKey);
-      window.removeEventListener("pointerdown", onPointerDown, true);
     };
   }, [open, stepIndex, onStepChange, onDismiss]);
 
@@ -102,10 +94,12 @@ export function OnboardingTour({
     <aside
       ref={cardRef}
       className="ose-tour-card"
+      tabIndex={-1}
       data-placement={step.placement}
       data-tour-step={step.id}
       data-testid="onboarding-tour"
       aria-label="First-time user guide"
+      aria-live="polite"
     >
       <div className="ose-tour-head">
         <span className="ose-tour-icon-wrap">

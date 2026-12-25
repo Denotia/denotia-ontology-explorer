@@ -29,10 +29,11 @@ test("[REQ-VIEW-002] [REQ-VIEW-008] header, sectioned left menu, popups and onbo
   await expect(page.getByTestId("graph-viewport")).toHaveAttribute("data-layout", "Layout ready", { timeout: 15_000 });
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
-  // First-time user guide opens automatically on first visit, steps through all 5 components, and persists dismissal
+  // First-time user guide leads with the concept map, steps through all 5 components, and persists dismissal
   const tour = page.getByTestId("onboarding-tour");
   await expect(tour).toBeVisible();
   await expect(tour).toContainText("Step 1 of 5");
+  await expect(tour).toContainText("Start with a concept");
   for (let step = 2; step <= 5; step++) {
     await tour.getByRole("button", { name: "Next" }).click();
     await expect(tour).toContainText(`Step ${step} of 5`);
