@@ -2,8 +2,30 @@ import { resolve } from "node:path";
 import { zipSync, strToU8 } from "fflate";
 import { test, expect } from "./harness.js";
 
+test("[REQ-VIEW-002] [REQ-VIEW-005] first-run workspace choices reflow at 320px and 390px", async ({ page }) => {
+  for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/#/concepts?workspace=none");
+    await expect(page.getByRole("heading", { name: "Start with a bundled example" })).toBeVisible();
+
+    const dimensions = await page.evaluate(() => ({
+      bodyWidth: document.body.scrollWidth,
+      viewportWidth: window.innerWidth,
+      importHeight: document.querySelector(".ose-import-trigger")?.getBoundingClientRect().height ?? 0,
+      sampleHeights: [...document.querySelectorAll(".ose-start-sample")]
+        .map(element => element.getBoundingClientRect().height)
+    }));
+
+    expect(dimensions.bodyWidth).toBeLessThanOrEqual(dimensions.viewportWidth);
+    expect(dimensions.importHeight).toBeGreaterThanOrEqual(44);
+    expect(dimensions.sampleHeights.every(height => height >= 44)).toBe(true);
+  }
+});
+
 test("[REQ-IMP-001] opens a local import dialog with file and folder pickers while keeping automation inputs mounted", async ({page}) => {
   await page.goto("/");
+  await expect(page.getByRole("heading",{name:"Start with a bundled example"})).toBeVisible();
+  await expect(page.getByTestId("workspace-import-controls").getByRole("button",{name:"Import",exact:true}).first()).toBeVisible();
   await page.getByRole("button",{name:"Import",exact:true}).click();
   const dialog=page.getByRole("dialog",{name:"Import local workspace"});
   await expect(dialog).toBeVisible();

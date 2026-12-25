@@ -53,10 +53,32 @@ function LocalExplorerApp() {
         <a className="ose-back-link" href={brandHomeUrl} rel="noopener noreferrer">{brandHomeLabel}</a>
       )}
       <h1>Denotia Ontology Explorer</h1>
-      <p role="status" className="ose-caption">{busy ? "Opening local workspace…" : "Import a workspace or open a bundled sample to begin."}</p>
-      <div className="ose-topbar-actions">
-        {sidebarActions}
-        {!busy && <button type="button" className="ose-btn-primary" onClick={() => nav.updateRoute({workspace:samples[0]!.id,nodeId:null,screen:"concept"})}>Open bundled sample</button>}
+      <p role="status" className="ose-caption">{busy ? "Opening local workspace…" : "Open a bundled sample for the fastest start, or import your own workspace."}</p>
+      {samples.length > 0 && (
+        <section className="ose-start-samples" aria-label="Bundled workspace choices">
+          <h2>Start with a bundled example</h2>
+          <div className="ose-start-sample-list">
+            {samples.slice(0, 3).map((sample, index) => (
+              <button
+                type="button"
+                className="ose-start-sample"
+                data-recommended={index === 0 ? "true" : undefined}
+                key={sample.id}
+                disabled={busy}
+                aria-busy={busy || undefined}
+                onClick={() => nav.updateRoute({workspace:sample.id,nodeId:null,screen:"concept"})}
+              >
+                {index === 0 && <span className="ose-start-sample-recommended">Recommended</span>}
+                <strong>{sample.title}</strong>
+                <span>{sample.summary}</span>
+                <span className="ose-start-sample-action">{busy ? "Opening…" : "Open workspace"}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+      <div className="ose-start-actions">
+        <div className="ose-start-import">{sidebarActions}</div>
       </div>
     </main></div>;
 }
