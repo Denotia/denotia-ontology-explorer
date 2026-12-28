@@ -6,6 +6,7 @@
     "baseUrl": ".",
     "paths": {
       "@denotia/core": ["packages/core/src/index.ts"],
+      "@denotia/core/cli": ["packages/core/src/cli/check-workspace.ts"],
       "@denotia/core/*": ["packages/core/src/*"],
       "@denotia/converters-local": ["packages/converters-local/src/index.ts"],
       "@denotia/ui-workbench": ["packages/ui-workbench/src/index.tsx"]
