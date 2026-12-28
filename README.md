@@ -62,7 +62,7 @@ Deep links contain view state and a workspace identifier, **not uploaded documen
 npm run workspace:check -- fixtures/ossie-flights
 npm run workspace:check -- fixtures/property-lease --json
 npm run check
-npx playwright install chromium
+npx playwright install chromium # Linux/Windows; macOS uses system Google Chrome automatically
 npm run test:e2e
 npm run test:perf:browser
 ```

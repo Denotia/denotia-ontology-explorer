@@ -4,16 +4,31 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.tsx",
-    "./companion-panel": "./src/companion-panel.tsx",
-    "./comparison-panel": "./src/comparison-panel.tsx",
-    "./styles/design-tokens.css": "./src/styles/design-tokens.css",
-    "./styles/workbench-shell.css": "./src/styles/workbench-shell.css",
-    "./styles/cytoscape-theme": "./src/styles/cytoscape-theme.ts"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./companion-panel": {
+      "types": "./dist/companion-panel.d.ts",
+      "default": "./dist/companion-panel.js"
+    },
+    "./comparison-panel": {
+      "types": "./dist/comparison-panel.d.ts",
+      "default": "./dist/comparison-panel.js"
+    },
+    "./styles/design-tokens.css": "./dist/styles/design-tokens.css",
+    "./styles/workbench-shell.css": "./dist/styles/workbench-shell.css",
+    "./styles/cytoscape-theme": {
+      "types": "./dist/styles/cytoscape-theme.d.ts",
+      "default": "./dist/styles/cytoscape-theme.js"
+    }
+  },
+  "scripts": {
+    "build": "node ../../scripts/build-packages.mjs"
   },
   "dependencies": {
-    "@denotia/converters-local": "*",
-    "@denotia/core": "*",
+    "@denotia/converters-local": "0.1.0",
+    "@denotia/core": "0.1.0",
     "cytoscape": "^3.35.0",
     "elkjs": "^0.11.1",
     "react": "^19.0.0",

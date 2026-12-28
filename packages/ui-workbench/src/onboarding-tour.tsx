@@ -65,25 +65,42 @@ export function OnboardingTour({
   onDismiss
 }: OnboardingTourProps): ReactElement | null {
   const cardRef = useRef<HTMLElement>(null);
+  const onStepChangeRef = useRef(onStepChange);
+  const onDismissRef = useRef(onDismiss);
+  onStepChangeRef.current = onStepChange;
+  onDismissRef.current = onDismiss;
 
   useEffect(() => {
     if (!open) return;
     cardRef.current?.focus();
+  }, [open, stepIndex]);
+
+  useEffect(() => {
+    if (!open) return;
     const onKey = (event: KeyboardEvent): void => {
+      if (event.defaultPrevented || document.querySelector("dialog:modal")) return;
+      const target = event.target;
+      if (
+        target instanceof HTMLElement &&
+        (target.isContentEditable ||
+          target.matches('input, textarea, select, [role="textbox"], [role="combobox"]'))
+      ) {
+        return;
+      }
       if (event.key === "Escape") {
         event.preventDefault();
-        onDismiss();
+        onDismissRef.current();
       } else if (event.key === "ArrowRight" && stepIndex < ONBOARDING_STEPS.length - 1) {
-        onStepChange(stepIndex + 1);
+        onStepChangeRef.current(stepIndex + 1);
       } else if (event.key === "ArrowLeft" && stepIndex > 0) {
-        onStepChange(stepIndex - 1);
+        onStepChangeRef.current(stepIndex - 1);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => {
       window.removeEventListener("keydown", onKey);
     };
-  }, [open, stepIndex, onStepChange, onDismiss]);
+  }, [open, stepIndex]);
 
   if (!open) return null;
   const clamped = Math.max(0, Math.min(ONBOARDING_STEPS.length - 1, stepIndex));
