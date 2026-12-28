@@ -1,5 +1,9 @@
 import { defineConfig, devices } from "@playwright/test";
 
+const channel =
+  process.env["PLAYWRIGHT_CHANNEL"] ??
+  (process.platform === "darwin" ? "chrome" : undefined);
+
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
@@ -9,12 +13,12 @@ export default defineConfig({
   reporter: "list",
   use: {
     baseURL: "http://127.0.0.1:4173",
-    channel: "chrome",
+    ...(channel ? { channel } : {}),
     trace: "on-first-retry"
   },
   projects: [
     {
-      name: "chrome",
+      name: channel ?? "chromium",
       use: { ...devices["Desktop Chrome"] }
     }
   ],

@@ -36,7 +36,7 @@ Every pull request must keep these checks passing:
 
 ```sh
 npm run check                  # typecheck + lint + unit + catalog + verify:harness + build
-npx playwright install chromium
+npx playwright install chromium # Linux/Windows; macOS uses system Google Chrome automatically
 npm run test:e2e               # offline, zero-egress, strict CSP & WCAG 2.2 AA
 npm run workspace:check -- fixtures/ossie-flights
 ```

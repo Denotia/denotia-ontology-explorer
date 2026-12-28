@@ -4,8 +4,20 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts",
-    "./cli": "./src/cli/check-workspace.ts"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./cli": {
+      "types": "./dist/cli/check-workspace.d.ts",
+      "default": "./dist/cli/check-workspace.js"
+    }
+  },
+  "bin": {
+    "denotia-check": "./dist/cli/check-workspace.js"
+  },
+  "scripts": {
+    "build": "node ../../scripts/build-packages.mjs"
   },
   "dependencies": {
     "@noble/hashes": "^2.4.0",

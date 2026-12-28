@@ -31,6 +31,12 @@ async function readDrop(entries: FileSystemEntry[]): Promise<NamedWorkspaceFile[
   return files;
 }
 
+function formatImportError(error: unknown): string {
+  if (error instanceof Error && error.message.trim()) return error.message;
+  const text = String(error).trim();
+  return text || "The workspace could not be opened.";
+}
+
 export function WorkspaceImportControls({
   busy,
   error,
@@ -79,7 +85,7 @@ export function WorkspaceImportControls({
           onImport(files);
           setOpen(false);
         })
-        .catch((e: unknown) => setDropError(String(e)))
+        .catch((e: unknown) => setDropError(formatImportError(e)))
         .finally(() => setReading(false));
     } else if (transfer.files.length) {
       importSelection(Array.from(transfer.files));
